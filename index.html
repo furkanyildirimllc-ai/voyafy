@@ -2143,7 +2143,27 @@ body.is-mobile .ztl-body{font-size:12.5px}
               </div>
               <div class="tip tip-gold"><h4>💡 Öneri</h4><p>GPT-4o daha kaliteli plan üretir. 4o Mini daha ucuz ama yeterli.</p></div>
             </div>
-            <div id="models-grok" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Veri Yedekleme -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-hd">💾 Verilerini Yedekle</div>
+        <div class="card-bd">
+          <div style="font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:12px">
+            Planların, bütçen ve rezervasyonların sadece bu cihazda tutulur. Telefonu değiştirmeden
+            ya da uygulamayı silmeden önce yedek al — geri yüklemek tek dokunuş.
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="tb-btn" onclick="exportData()" style="flex:1;min-width:150px;justify-content:center">⬇️ Yedek İndir</button>
+            <button class="tb-btn" onclick="document.getElementById('import-file').click()" style="flex:1;min-width:150px;justify-content:center;background:var(--surf2);color:var(--tx)">⬆️ Yedekten Yükle</button>
+          </div>
+          <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importData(this)">
+          <div id="backup-status" style="font-size:12.5px;margin-top:10px;line-height:1.5"></div>
+          <div style="border-top:1px solid var(--bdr2);margin-top:14px;padding-top:12px">
+            <div id="storage-usage" style="font-size:12px;color:var(--tx3);margin-bottom:8px"></div>
+            <button onclick="clearCityCache()" style="padding:8px 14px;background:none;border:1px solid var(--bdr2);border-radius:8px;font-size:12px;color:var(--tx3);cursor:pointer">🧹 Şehir önbelleğini temizle</button>
           </div>
         </div>
       </div>
@@ -2473,6 +2493,23 @@ body.is-mobile .ztl-body{font-size:12.5px}
             <button class="tb-btn" onclick="activatePro('sixmonth')" id="pro-sixmonth-btn" style="width:100%;justify-content:center;font-size:14px;padding:13px;background:linear-gradient(135deg,#047857,#059669)">
               Başla — 7 Gün Ücretsiz
             </button>
+          </div>
+        </div>
+
+        <!-- Erişim Kodu -->
+        <div class="card" id="redeem-card" style="grid-column:1/-1">
+          <div class="card-hd">🔑 Erişim Kodun Var mı?</div>
+          <div class="card-bd">
+            <div style="font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:12px">
+              Davet veya geliştirici kodun varsa buraya gir, Pro anında açılır.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input class="form-input" id="redeem-input" placeholder="VOYAFY-XXXX-2026"
+                     autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"
+                     onkeyup="if(event.key==='Enter')doRedeem()" style="flex:1;min-width:180px;letter-spacing:.06em">
+              <button class="tb-btn" onclick="doRedeem()" style="padding:12px 20px">Kodu Kullan</button>
+            </div>
+            <div id="redeem-status" style="font-size:12.5px;margin-top:10px;line-height:1.5"></div>
           </div>
         </div>
 
@@ -3013,9 +3050,17 @@ if('serviceWorker' in navigator) {
       e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
     });
   `;
-  const swBlob = new Blob([swCode], {type:'application/javascript'});
-  const swUrl = URL.createObjectURL(swBlob);
-  navigator.serviceWorker.register(swUrl).catch(()=>{});
+  // Service worker script'i blob URL'den kaydedilemez (tarayıcılar reddeder).
+  // Aynı origin'de gerçek bir sw.js varsa onu kullan; yoksa sessizce geç.
+  // (Capacitor/iOS paketinde zaten her şey yerelde, SW gerekmez.)
+  if(location.protocol === 'http:' || location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      fetch('./sw.js', {method:'HEAD'})
+        .then(r => { if(r.ok) return navigator.serviceWorker.register('./sw.js'); })
+        .catch(()=>{});
+    });
+  }
+  void swCode; // referans şablon; sw.js dosyası bu içerikten üretilir
 }
 
 // ─── Navigation ───
@@ -3059,7 +3104,7 @@ function show(id) {
   if(id === 'reservations') renderReservations();
   if(id === 'ilham') renderSpots();
   if(id === 'trending') initTrendingSection();
-  if(id === 'settings') { selectProvider(currentProvider); }
+  if(id === 'settings') { selectProvider(currentProvider); updateStorageUsage(); }
   if(id === 'subscription') { renderSubscription(); }
   if(id === 'trips') { initTrips(); }
   if(id === 'food') { initFood(); }
@@ -3202,6 +3247,165 @@ function selSeg(segId, btn, val) {
   else if(segId==='hotel-seg') wizData.hotel=val;
 }
 
+// ─── Dayanıklı Depolama ───
+// Bozuk/eksik localStorage kaydı tüm uygulamayı çökertmesin diye
+// her okuma-yazma burada korumaya alınır.
+function safeParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if(raw === null || raw === '') return fallback;
+    const val = JSON.parse(raw);
+    if(val === null || typeof val !== typeof fallback) return fallback;
+    if(Array.isArray(fallback) !== Array.isArray(val)) return fallback;
+    return val;
+  } catch(e) {
+    console.warn('Bozuk kayıt sıfırlandı:', key, e.message);
+    try { localStorage.removeItem(key); } catch(_) {}
+    return fallback;
+  }
+}
+
+function safeSave(key, value) {
+  try {
+    localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+    return true;
+  } catch(e) {
+    // Kota dolduysa kullanıcı sessizce veri kaybetmesin
+    console.warn('Kayıt başarısız:', key, e.message);
+    if(typeof showToast === 'function') {
+      showToast('⚠️ Depolama alanı dolu. Ayarlar\'dan şehir önbelleğini temizle.', 5000);
+    }
+    return false;
+  }
+}
+
+// ─── AI Hata Yorumlayıcı ───
+// Sağlayıcıdan gelen ham mesajı kullanıcının anlayacağı bir açıklamaya çevirir.
+function aiErrorHint(status, detail) {
+  const d = String(detail || '').toLowerCase();
+  if(d.includes('credit balance') || d.includes('insufficient_quota') || d.includes('quota')) {
+    return currentProvider === 'voyafy'
+      ? 'Voyafy AI kotası tükendi. Ayarlar > Sağlayıcı bölümünden kendi Claude ya da ChatGPT anahtarını kullanabilirsin.'
+      : 'Bu API anahtarının kredisi bitmiş. Sağlayıcının faturalandırma sayfasından bakiye yükle.';
+  }
+  if(d.includes('overloaded')) return 'Sağlayıcı şu an aşırı yoğun. Birkaç dakika sonra tekrar dene.';
+  if(status === 401) return 'API anahtarı geçersiz veya süresi dolmuş.';
+  if(status === 403) return 'API anahtarının bu işlem için izni yok.';
+  if(status === 429) return 'İstek limiti doldu. Biraz bekleyip tekrar dene.';
+  if(status === 404) return 'Model bulunamadı. Ayarlar\'dan farklı bir model seç.';
+  if(status === 400) return 'Hatalı istek. Model adı yanlış olabilir.';
+  if(status >= 500) return 'Sağlayıcı tarafında sunucu hatası. Birkaç dakika sonra tekrar dene.';
+  return '';
+}
+
+// ─── Yedekleme / Geri Yükleme ───
+// API anahtarları bilerek yedeğe dahil edilmez — dosya paylaşılırsa sızmasın.
+const BACKUP_KEYS = [
+  'voyafy_trips','voyafy_spots','voyafy_expenses','voyafy_budget_total',
+  'voyafy_budget_days','voyafy_reservations','voyafy_city_cache',
+  'voyafy_saved_venues','voyafy_trial_start','voyafy_trial_uses',
+  'voyafy_plan','voyafy_plan_source','voyafy_reminder_days','voyafy_onboarded'
+];
+
+function _backupStatus(msg, ok) {
+  const el = document.getElementById('backup-status');
+  if(!el) return;
+  const color = ok ? 'var(--grn)' : 'var(--red)';
+  el.innerHTML = '<span style="color:'+color+';font-weight:700">'+(ok?'✅ ':'⚠️ ')+msg+'</span>';
+}
+
+function exportData() {
+  const data = {};
+  BACKUP_KEYS.forEach(k => {
+    const v = localStorage.getItem(k);
+    if(v !== null) data[k] = v;
+  });
+  const payload = {
+    app: 'voyafy',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    data
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'voyafy-yedek-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  _backupStatus('Yedek indirildi. Güvenli bir yere kaydet.', true);
+}
+
+function importData(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let payload;
+    try { payload = JSON.parse(reader.result); }
+    catch(e) { _backupStatus('Dosya okunamadı — geçerli bir Voyafy yedeği değil.', false); return; }
+
+    if(!payload || payload.app !== 'voyafy' || !payload.data || typeof payload.data !== 'object') {
+      _backupStatus('Bu dosya bir Voyafy yedeği değil.', false);
+      return;
+    }
+    if(!confirm('Yedekteki veriler bu cihazdaki mevcut planların üzerine yazılacak. Devam edilsin mi?')) {
+      _backupStatus('İçe aktarma iptal edildi.', false);
+      return;
+    }
+    let count = 0;
+    BACKUP_KEYS.forEach(k => {
+      if(Object.prototype.hasOwnProperty.call(payload.data, k)) {
+        if(safeSave(k, String(payload.data[k]))) count++;
+      }
+    });
+    _backupStatus(count + ' kayıt geri yüklendi. Sayfa yenileniyor…', true);
+    setTimeout(()=>location.reload(), 1200);
+  };
+  reader.onerror = () => _backupStatus('Dosya okunamadı.', false);
+  reader.readAsText(file);
+}
+
+function storageBytes() {
+  let total = 0;
+  try {
+    for(let i=0; i<localStorage.length; i++) {
+      const k = localStorage.key(i);
+      total += k.length + (localStorage.getItem(k) || '').length;
+    }
+  } catch(e) {}
+  return total;
+}
+
+function updateStorageUsage() {
+  const el = document.getElementById('storage-usage');
+  if(!el) return;
+  const kb = (storageBytes() / 1024).toFixed(0);
+  const cacheCount = Object.keys(safeParse('voyafy_city_cache', {})).length;
+  el.textContent = 'Kullanılan alan: ~' + kb + ' KB · Önbellekte ' + cacheCount + ' şehir';
+}
+
+function clearCityCache() {
+  if(!confirm('Önbellekteki şehir kartları silinsin mi? Planların ve bütçen etkilenmez.')) return;
+  try { localStorage.removeItem('voyafy_city_cache'); } catch(e) {}
+  Object.keys(cityCache).forEach(k => delete cityCache[k]);
+  updateStorageUsage();
+  _backupStatus('Şehir önbelleği temizlendi.', true);
+}
+
+// ─── Genel Hata Yakalayıcı ───
+// Beklenmedik bir hata beyaz ekranla bitmesin; kullanıcı ne olduğunu görsün.
+window.addEventListener('error', e => {
+  console.error('Yakalanmamış hata:', e.error || e.message);
+  if(typeof showToast === 'function') showToast('⚠️ Bir şeyler ters gitti. Tekrar dene.');
+});
+window.addEventListener('unhandledrejection', e => {
+  console.error('Yakalanmamış promise reddi:', e.reason);
+});
+
 // ─── Provider ───
 let currentProvider = localStorage.getItem('voyafy_provider') || 'voyafy';
 
@@ -3244,12 +3448,13 @@ function selectProvider(p) {
   document.getElementById('prov-'+p)?.classList.add('active');
   // how sections
   document.querySelectorAll('.how-section').forEach(s => s.style.display='none');
-  document.getElementById('how-'+p).style.display='';
+  const howEl = document.getElementById('how-'+p);
+  if(howEl) howEl.style.display='';
   // model panels
-  document.getElementById('models-voyafy').style.display = p==='voyafy' ? '' : 'none';
-  document.getElementById('models-claude').style.display = p==='claude' ? '' : 'none';
-  document.getElementById('models-openai').style.display = p==='openai' ? '' : 'none';
-  document.getElementById('models-grok').style.display = 'none';
+  ['voyafy','claude','openai'].forEach(k => {
+    const el = document.getElementById('models-'+k);
+    if(el) el.style.display = (p === k) ? '' : 'none';
+  });
   // API key alanını voyafy'de gizle
   const keyCard = document.querySelector('.card .card-bd');
   const apiSection = document.getElementById('api-key-input')?.closest('.form-group');
@@ -3262,13 +3467,17 @@ function selectProvider(p) {
     if(btnRow) btnRow.style.display = '';
   }
   // input placeholder & title
-  document.getElementById('api-key-input').placeholder = cfg.placeholder || '';
-  document.getElementById('key-card-title').textContent = cfg.emoji+' '+cfg.name+' API Anahtarı';
-  document.getElementById('key-input-label').textContent = cfg.name+' API Key';
+  const keyInput = document.getElementById('api-key-input');
+  if(keyInput) keyInput.placeholder = cfg.placeholder || '';
+  const cardTitle = document.getElementById('key-card-title');
+  if(cardTitle) cardTitle.textContent = cfg.emoji+' '+cfg.name+' API Anahtarı';
+  const inputLabel = document.getElementById('key-input-label');
+  if(inputLabel) inputLabel.textContent = cfg.name+' API Key';
   // load saved key
   const saved = localStorage.getItem('voyafy_key_'+p) || '';
-  document.getElementById('api-key-input').value = saved;
-  document.getElementById('api-status').innerHTML = saved
+  if(keyInput) keyInput.value = saved;
+  const provStatusEl = document.getElementById('api-status');
+  if(provStatusEl) provStatusEl.innerHTML = saved
     ? '<span style="color:var(--grn)">✓ '+cfg.name+' anahtarı kayıtlı</span>' : '';
 }
 
@@ -3290,11 +3499,6 @@ function getApiKey() {
 
 function getModel() {
   const cfg = PROVIDER_CFG[currentProvider];
-  // Önce custom model input'u kontrol et (sadece Grok için)
-  if(currentProvider === 'grok') {
-    const custom = document.getElementById('grok-custom-model')?.value.trim();
-    if(custom) return custom;
-  }
   const btn = document.querySelector('#'+cfg.modelSegId+' .seg-btn.active');
   if(!btn) return cfg.defaultModel;
   const m = btn.getAttribute('onclick').match(/,'([^']+)'\)/);
@@ -3349,11 +3553,7 @@ async function testApiKey() {
     } else {
       let detail = '';
       try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
-      let hint = '';
-      if(res.status===401) hint='Anahtar geçersiz.';
-      else if(res.status===400 || res.status===404) hint=`Model adı yanlış olabilir — farklı bir model dene.`;
-      else if(res.status===403) hint='API key izni yetersiz.';
-      else if(res.status===429) hint='Rate limit aşıldı, bekle.';
+      const hint = aiErrorHint(res.status, detail);
       statusEl.innerHTML = `<span style="color:var(--red)">❌ Hata ${res.status}: ${hint}${detail ? '<br><small style="opacity:.7">'+detail+'</small>' : ''}</span>`;
     }
   } catch(err) {
@@ -3675,15 +3875,8 @@ async function generatePlan() {
     if(!res.ok) {
       let apiDetail = '';
       try { const e = await res.json(); apiDetail = e.error?.message || e.message || JSON.stringify(e); } catch(e){}
-      let errMsg;
-      if(res.status===401) errMsg='❌ API anahtarı geçersiz veya süresi dolmuş. Ayarlar\'dan anahtarı kontrol et.';
-      else if(res.status===429) errMsg='⏳ İstek limiti doldu. Birkaç dakika bekle.';
-      else if(res.status===400) errMsg=`❌ Hatalı istek (400). Model adı yanlış olabilir — Ayarlar\'dan farklı bir model dene.\n${apiDetail}`;
-      else if(res.status===403) errMsg='❌ Yetkisiz erişim (403). API key iznini kontrol et.';
-      else if(res.status===404) errMsg=`❌ Model bulunamadı (404). Ayarlar\'dan model adını değiştir.\n${apiDetail}`;
-      else if(res.status===422) errMsg=`❌ Geçersiz parametre (422).\n${apiDetail}`;
-      else if(res.status===500) errMsg='❌ API sunucu hatası (500). Birkaç dakika sonra tekrar dene.';
-      else errMsg=`❌ API hatası: ${res.status}${apiDetail ? '\n'+apiDetail : ''}`;
+      const hint = aiErrorHint(res.status, apiDetail);
+      const errMsg = `❌ ${hint || 'API hatası: ' + res.status}${apiDetail ? '\n' + apiDetail : ''}`;
       throw new Error(errMsg);
     }
 
@@ -3749,9 +3942,9 @@ async function generatePlan() {
 
 // ─── İlham Panosu ───
 const CAT_EMOJIS = {'🏛 Müze':'🏛','🍽 Restoran':'🍽','🌿 Doğa':'🌿','🛍 Alışveriş':'🛍','🎭 Aktivite':'🎭','🏖 Plaj':'🏖','📌 Diğer':'📌'};
-let spots = JSON.parse(localStorage.getItem('voyafy_spots')||'[]');
+let spots = safeParse('voyafy_spots', []).filter(sp => sp && typeof sp === 'object');
 
-function saveSpots(){localStorage.setItem('voyafy_spots',JSON.stringify(spots));}
+function saveSpots(){safeSave('voyafy_spots', spots);}
 function showSpotForm(){document.getElementById('spot-form').style.display='block';document.getElementById('spot-name').focus();}
 function hideSpotForm(){document.getElementById('spot-form').style.display='none';}
 
@@ -3915,7 +4108,9 @@ function toggleCb(el) {
 }
 
 // ─── Budget State ───
-let expenses = JSON.parse(localStorage.getItem('voyafy_expenses') || '[]');
+let expenses = safeParse('voyafy_expenses', []).filter(e =>
+  e && typeof e === 'object' && typeof e.amount === 'number' && isFinite(e.amount)
+);
 let budgetTotal = parseFloat(localStorage.getItem('voyafy_budget_total') || '0');
 let budgetDays  = parseInt(localStorage.getItem('voyafy_budget_days')  || '0');
 
@@ -3938,7 +4133,7 @@ const CURRENCIES = [
   { flag:'🇸🇪', code:'SEK', name:'İsveç Kronası',   rate:11.4  }
 ];
 
-function saveExpenses() { localStorage.setItem('voyafy_expenses', JSON.stringify(expenses)); }
+function saveExpenses() { safeSave('voyafy_expenses', expenses); }
 
 function addExpense() {
   const cat  = document.getElementById('ae-cat-sel').value;
@@ -4063,7 +4258,7 @@ function initBudget() {
 }
 
 // ─── Reservation State ───
-let reservations = JSON.parse(localStorage.getItem('voyafy_reservations') || '[]');
+let reservations = safeParse('voyafy_reservations', []).filter(r => r && typeof r === 'object');
 
 const RES_CAT_ICONS = { müze:'🏛', restoran:'🍽', tur:'🎭', ulasim:'🚂', konaklama:'🏨', diger:'📌' };
 
@@ -4078,7 +4273,7 @@ const DEFAULT_RESERVATIONS = [
   { id:8, name:'Palazzo Vecchio Kulesi', prio:'opt', cat:'müze', date:'', note:'360° panorama için güzel. Bilet gişeden alınabilir.', link:'', done:false }
 ];
 
-function saveReservations() { localStorage.setItem('voyafy_reservations', JSON.stringify(reservations)); }
+function saveReservations() { safeSave('voyafy_reservations', reservations); }
 
 function toggleAddRes() {
   const f = document.getElementById('add-res-form');
@@ -4767,9 +4962,9 @@ let currentTrendFilter = 'all';
 let trendCacheData = {};
 
 // ─── AI Şehir Üretici ───
-const cityCache = JSON.parse(localStorage.getItem('voyafy_city_cache') || '{}');
+const cityCache = safeParse('voyafy_city_cache', {});
 
-function saveCityCache() { localStorage.setItem('voyafy_city_cache', JSON.stringify(cityCache)); }
+function saveCityCache() { safeSave('voyafy_city_cache', cityCache); }
 
 function normalizeCity(name) { return name.toLowerCase().trim().replace(/\s+/g,'-'); }
 
@@ -4801,9 +4996,9 @@ Kurallar: seasons dizisi TAM OLARAK 12 sayı içermeli (0=kaçın 1=düşük 2=o
 
   const res = await fetch(cfg.baseUrl, fetchOpts);
   if(!res.ok) {
-    let msg = `API hatası: ${res.status}`;
-    try { const e = await res.json(); msg = e.error?.message || msg; } catch(e){}
-    throw new Error(msg);
+    let detail = '';
+    try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
+    throw new Error(aiErrorHint(res.status, detail) || detail || `API hatası: ${res.status}`);
   }
   const result = await res.json();
   const text = (currentProvider==='claude'||currentProvider==='voyafy') ? result.content[0].text : result.choices[0].message.content;
@@ -5307,7 +5502,11 @@ async function generateTrendSpots() {
         body:JSON.stringify({model:getModel(),max_tokens:1024,messages:[{role:'user',content:prompt}]})};
     }
     const res = await fetch(cfg.baseUrl, opts);
-    if(!res.ok) throw new Error('API hatası: '+res.status);
+    if(!res.ok) {
+      let detail = '';
+      try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
+      throw new Error(aiErrorHint(res.status, detail) || detail || ('API hatası: ' + res.status));
+    }
     const result = await res.json();
     const text = (currentProvider==='claude'||currentProvider==='voyafy') ? result.content[0].text : result.choices[0].message.content;
     const match = text.match(/\[[\s\S]*\]/);
@@ -5478,7 +5677,11 @@ tags seçenekleri: rooftop, view, food, hidden, street, cafe, nature, art`;
         body:JSON.stringify({model,max_tokens:1500,messages:[{role:'system',content:'Sadece JSON döndür.'},{role:'user',content:prompt}]})};
     }
     const res = await fetch(cfg.baseUrl, opts);
-    if(!res.ok) throw new Error('API hatası: '+res.status);
+    if(!res.ok) {
+      let detail = '';
+      try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
+      throw new Error(aiErrorHint(res.status, detail) || detail || ('API hatası: ' + res.status));
+    }
     const result = await res.json();
     const text = (currentProvider==='claude'||currentProvider==='voyafy') ? result.content[0].text : result.choices[0].message.content;
     const cleaned = text.replace(/```(?:json)?\s*/gi,'').replace(/```/g,'').trim();
@@ -5551,9 +5754,34 @@ const SUB = {
     if(this.isTrial()) return 'trial';
     return 'free';
   },
-  activate() {
+  activate(source) {
     localStorage.setItem('voyafy_plan', 'pro');
+    if(source) localStorage.setItem('voyafy_plan_source', source);
     this.updateUI();
+  },
+  planSource() { return localStorage.getItem('voyafy_plan_source') || 'store'; },
+  deactivate() {
+    localStorage.removeItem('voyafy_plan');
+    localStorage.removeItem('voyafy_plan_source');
+    this.updateUI();
+  },
+  // ─── Davet / Erişim Kodu ───
+  // Kodlar düz metin tutulmaz; sadece hash'leri gömülüdür.
+  _hash(s) {
+    let h = 5381;
+    for(let i=0; i<s.length; i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  },
+  VALID_CODES: ['1pgc06q','n0xtso','10a7hf','1qmb78i'],
+  redeem(raw) {
+    const code = String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+    if(!code) return { ok:false, msg:'Kod boş olamaz.' };
+    if(!this.VALID_CODES.includes(this._hash(code))) {
+      return { ok:false, msg:'Bu kod geçersiz. Harfleri ve tireleri kontrol et.' };
+    }
+    this.activate('code');
+    localStorage.setItem('voyafy_code_used', code);
+    return { ok:true, msg:'Voyafy Pro etkinleştirildi. İyi seyahatler!' };
   },
   updateUI() {
     const days = this.daysLeft();
@@ -5579,7 +5807,25 @@ const SUB = {
   }
 };
 
+function doRedeem() {
+  const input = document.getElementById('redeem-input');
+  const status = document.getElementById('redeem-status');
+  const res = SUB.redeem(input?.value);
+  if(status) {
+    status.innerHTML = res.ok
+      ? '<span style="color:var(--grn);font-weight:700">✅ ' + res.msg + '</span>'
+      : '<span style="color:var(--red);font-weight:700">⚠️ ' + res.msg + '</span>';
+  }
+  if(res.ok) {
+    if(input) input.value = '';
+    showToast('🚀 Voyafy Pro aktif!');
+    renderSubscription();
+  }
+}
+
 function renderSubscription() {
+  const rc = document.getElementById('redeem-card');
+  if(rc) rc.style.display = SUB.isPro() ? 'none' : '';
   const plan = SUB.plan();
   const days = SUB.daysLeft();
   const statusEl = document.getElementById('sub-status-card');
@@ -5857,7 +6103,10 @@ function _cityGradient(city) { const k=_cityKey(city); return CITY_GRADIENTS[k]|
 function _cityEmoji(city) { const k=_cityKey(city); return CITY_EMOJI[k]||CITY_EMOJI.default; }
 
 function getSavedTrips() {
-  try { return JSON.parse(localStorage.getItem('voyafy_trips')||'[]'); } catch(e) { return []; }
+  // Bozuk/eksik kayıtlar (eski sürüm yedeği vb.) tüm listeyi çökertmesin
+  return safeParse('voyafy_trips', []).filter(t =>
+    t && typeof t === 'object' && t.meta && typeof t.meta === 'object' && t.data
+  );
 }
 
 function updateTripBadge() {
@@ -5890,7 +6139,7 @@ function saveTrip(data) {
   };
   trips.unshift(trip);
   if(trips.length > 20) trips.pop();
-  localStorage.setItem('voyafy_trips', JSON.stringify(trips));
+  safeSave('voyafy_trips', trips);
   updateTripBadge();
 }
 
@@ -5906,7 +6155,7 @@ function loadSavedTrip(id) {
 function deleteTrip(id, e) {
   e.stopPropagation();
   const trips = getSavedTrips().filter(t => t.id !== id);
-  localStorage.setItem('voyafy_trips', JSON.stringify(trips));
+  safeSave('voyafy_trips', trips);
   updateTripBadge();
   initTrips();
 }
@@ -5996,7 +6245,10 @@ function loadDemoTrip() {
 let _foodCity = null;
 let _foodCityLabel = null;
 let _foodCat = 'all';
-const _savedVenues = new Set();
+const _savedVenues = new Set(safeParse('voyafy_saved_venues', []));
+function _persistSavedVenues() {
+  safeSave('voyafy_saved_venues', [..._savedVenues]);
+}
 
 const CAT_LABEL = {
   local:'🏡 Yerel Favori', hidden:'💎 Gizli Gem', popular:'⭐ En Popüler',
@@ -6058,7 +6310,11 @@ cats seçenekleri: street, local, hidden, popular, musttry, cuisine`;
         body:JSON.stringify({model,max_tokens:1500,messages:[{role:'system',content:'Sadece JSON döndür.'},{role:'user',content:prompt}]})};
     }
     const res = await fetch(cfg.baseUrl, opts);
-    if(!res.ok) throw new Error('API hatası: '+res.status);
+    if(!res.ok) {
+      let detail = '';
+      try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
+      throw new Error(aiErrorHint(res.status, detail) || detail || ('API hatası: ' + res.status));
+    }
     const result = await res.json();
     const text = (currentProvider==='claude'||currentProvider==='voyafy') ? result.content[0].text : result.choices[0].message.content;
     const cleaned = text.replace(/```(?:json)?\s*/gi,'').replace(/```/g,'').trim();
@@ -6159,6 +6415,7 @@ function toggleSaveVenue(name, btn) {
     btn.className = 'food-save-btn saved';
     btn.textContent = '❤️ Kaydedildi';
   }
+  _persistSavedVenues();
 }
 
 // Uygulama başlarken abonelik başlat
