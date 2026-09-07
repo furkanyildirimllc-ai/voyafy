@@ -1279,6 +1279,359 @@ body.is-mobile .ztl-body{font-size:12.5px}
   }
 })();
 </script>
+<style id="voyafy-polish">
+/* ══════════════════════════════════════════════════
+   GÖRSEL KATMAN — hareket, derinlik, doku
+   Bu blok en sonda yüklenir; üsttekileri bilerek ezer.
+════════════════════════════════════════════════════ */
+
+/* ─── Bölüm geçişi ─── */
+.sec{animation:secIn .36s cubic-bezier(.22,1,.36,1)}
+@keyframes secIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:none}
+}
+
+/* ─── Kademeli kart girişi ─── */
+.reveal{animation:cardIn .45s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.reveal:nth-child(1){animation-delay:.00s}
+.reveal:nth-child(2){animation-delay:.04s}
+.reveal:nth-child(3){animation-delay:.08s}
+.reveal:nth-child(4){animation-delay:.12s}
+.reveal:nth-child(5){animation-delay:.16s}
+.reveal:nth-child(6){animation-delay:.20s}
+.reveal:nth-child(7){animation-delay:.24s}
+.reveal:nth-child(8){animation-delay:.28s}
+.reveal:nth-child(n+9){animation-delay:.32s}
+
+/* ─── Dokunma geri bildirimi ─── */
+.tb-btn:active,.maps-btn:active,.food-map-btn:active,.food-save-btn:active,
+.city-chip:active,.int-chip:active,.seg-btn:active,.log-city-btn:active,
+.food-cat-btn:active,.trend-filter-btn:active,.more-btn:active{
+  transform:scale(.96)!important;
+}
+.tb-btn,.maps-btn,.food-map-btn,.food-save-btn,.city-chip,.int-chip,
+.seg-btn,.log-city-btn,.food-cat-btn,.trend-filter-btn{
+  transition:transform .12s cubic-bezier(.22,1,.36,1),background .15s,color .15s,border-color .15s,box-shadow .18s;
+}
+
+/* ─── Kart hover derinliği ─── */
+.food-card,.spot-card,.trip-card,.trend-card,.card{
+  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;
+}
+.food-card:hover,.spot-card:hover,.trip-card:hover{
+  transform:translateY(-4px);box-shadow:var(--s3);
+}
+
+/* ─── Yemek kartı: görsel başlık şeridi ─── */
+.food-card{position:relative;display:flex;flex-direction:column}
+.food-hero{
+  position:relative;height:84px;flex-shrink:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.food-hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.55) 1px, transparent 0);
+  background-size:14px 14px;opacity:.4;
+}
+.food-hero::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:34px;
+  background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.28));
+}
+.food-hero-emoji{
+  position:relative;z-index:1;font-size:42px;line-height:1;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.22));
+  transition:transform .3s cubic-bezier(.22,1,.36,1);
+}
+.food-card:hover .food-hero-emoji{transform:scale(1.12) rotate(-5deg)}
+.food-hero-price{
+  position:absolute;top:8px;right:8px;z-index:2;
+  background:rgba(255,255,255,.94);color:#7C2D12;
+  font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,.14);
+}
+.food-hero-rank{
+  position:absolute;top:8px;left:8px;z-index:2;
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(7,20,38,.6);backdrop-filter:blur(4px);
+  color:#fff;font-size:10.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.food-card-top{padding:10px 14px 8px;display:block}
+.food-emoji{display:none}
+.food-name{font-size:14.5px;font-weight:800;line-height:1.35}
+.food-actions{margin-top:auto}
+
+/* ─── İskelet yükleyici ─── */
+.skel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+body.is-mobile .skel-grid{grid-template-columns:1fr}
+.skel-card{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);
+  overflow:hidden;box-shadow:var(--s1);
+}
+.skel-hero{height:84px}
+.skel-body{padding:14px}
+.skel-line{
+  height:10px;border-radius:6px;margin-bottom:9px;
+  background:linear-gradient(90deg,var(--surf2) 25%,#E4F0FA 37%,var(--surf2) 63%);
+  background-size:400% 100%;
+  animation:shimmer 1.5s ease-in-out infinite;
+}
+.skel-hero{
+  background:linear-gradient(90deg,var(--surf2) 25%,#E4F0FA 37%,var(--surf2) 63%);
+  background-size:400% 100%;
+  animation:shimmer 1.5s ease-in-out infinite;
+}
+@keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.skel-note{
+  text-align:center;font-size:13px;font-weight:600;color:var(--tx3);
+  padding:18px 0 4px;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.skel-note::before{
+  content:'';width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--bdr2);border-top-color:var(--pri);
+  animation:spin .7s linear infinite;
+}
+
+/* ─── "Daha fazla öner" butonu ─── */
+.more-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;margin-top:16px;padding:15px;
+  border:1.5px dashed var(--bdr2);border-radius:var(--r);
+  background:linear-gradient(135deg,var(--surf2),var(--surf));
+  color:var(--pri);font-size:13.5px;font-weight:700;font-family:inherit;
+  cursor:pointer;transition:all .18s cubic-bezier(.22,1,.36,1);
+}
+.more-btn:hover:not(:disabled){
+  border-color:var(--pri-l);border-style:solid;
+  background:var(--blue0);box-shadow:var(--s2);transform:translateY(-2px);
+}
+.more-btn:disabled{opacity:.6;cursor:default}
+
+/* ─── Boş durum: gradyan balon ─── */
+.empty-icon{
+  width:84px;height:84px;margin:0 auto 16px;border-radius:26px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:38px;opacity:1;
+  background:linear-gradient(135deg,var(--surf2),#E1F0FC);
+  border:1px solid var(--bdr);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(3,105,161,.10);
+  animation:floaty 3.4s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ─── Bölüm başlığı: renkli aksan ─── */
+.sec-title{position:relative}
+.sec-hd{position:relative;padding-left:14px}
+.sec-hd::before{
+  content:'';position:absolute;left:0;top:4px;bottom:4px;width:4px;
+  border-radius:999px;
+  background:linear-gradient(180deg,var(--pri-l),var(--pri-d));
+}
+
+/* ─── Toast: yumuşak giriş ─── */
+#_toast{
+  transition:opacity .28s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 12px 32px rgba(0,0,0,.32);
+}
+
+/* ─── Alt nav: FAB etiketi çakışması ─── */
+.bottom-nav .bn-item span{line-height:1.2}
+.bn-fab-label{margin-top:30px;font-size:9.5px;letter-spacing:.2px}
+
+/* ─── Sayfa kaydırma çubuğu ─── */
+.main::-webkit-scrollbar{width:10px}
+.main::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:99px;border:3px solid var(--bg)}
+.main::-webkit-scrollbar-thumb:hover{background:var(--tx3)}
+.main::-webkit-scrollbar-track{background:transparent}
+
+/* ─── Özellik kartları: ortalı bloklar yerine satır düzeni ─── */
+/* Emoji + iki satır metin ortalanınca kartın içi boş görünüyordu. */
+.hf-item{
+  display:flex;align-items:center;gap:12px;
+  text-align:left!important;padding:13px 14px!important;
+}
+.hf-icon{
+  flex-shrink:0;width:42px;height:42px;border-radius:13px;margin-bottom:0!important;
+  display:flex;align-items:center;justify-content:center;font-size:21px;
+  background:linear-gradient(135deg,var(--surf2),#DCEEFB);
+  border:1px solid var(--bdr);
+  box-shadow:inset 0 1px 0 #fff;
+}
+.hf-text{min-width:0}
+.hf-item:nth-child(1) .hf-icon{background:linear-gradient(135deg,#DBEAFE,#BFDBFE);border-color:#BFDBFE}
+.hf-item:nth-child(2) .hf-icon{background:linear-gradient(135deg,#D1FAE5,#A7F3D0);border-color:#A7F3D0}
+.hf-item:nth-child(3) .hf-icon{background:linear-gradient(135deg,#FEE2E2,#FECACA);border-color:#FECACA}
+.hf-item:nth-child(4) .hf-icon{background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-color:#FDE68A}
+
+/* ─── Sayaç kartları: dikey boşluğu kıs ─── */
+.stat{padding:14px 16px!important;display:flex;flex-direction:column;justify-content:center}
+.stat-v{font-size:24px}
+
+/* ─── Şehir DNA kartı kapağı ─── */
+.dna{overflow:hidden}
+.dna-cover{
+  position:relative;height:118px;margin:-1px -1px 0;
+  background:linear-gradient(135deg,#0C1E3D,#0891B2);overflow:hidden;
+}
+.dna-cover img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .5s ease;
+}
+.dna-cover img.yuklendi{opacity:1}
+.dna-cover::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(4,14,28,.55),rgba(4,14,28,0) 60%);
+}
+
+/* ─── Şehir kapak görseli + ikonik şerit ─── */
+.city-hero{
+  position:relative;height:200px;border-radius:var(--r);overflow:hidden;
+  margin-bottom:10px;background:linear-gradient(135deg,#0C1E3D,#0891B2);
+  box-shadow:var(--s2);border:1px solid var(--bdr);
+}
+body.is-mobile .city-hero{height:168px}
+.city-hero img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .5s ease;
+}
+.city-hero img.yuklendi{opacity:1}
+.city-hero::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(4,14,28,.9) 0%,rgba(4,14,28,.25) 45%,rgba(4,14,28,0) 72%);
+}
+.city-hero-body{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;color:#fff}
+.city-hero-name{font-size:24px;font-weight:900;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.city-hero-cap{font-size:11px;opacity:.82;margin-top:2px;text-shadow:0 1px 5px rgba(0,0,0,.5)}
+
+.city-shots{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.city-shots::-webkit-scrollbar{display:none}
+.city-shot{
+  flex:0 0 108px;height:76px;border-radius:11px;overflow:hidden;
+  border:1px solid var(--bdr);background:var(--surf2);padding:0;cursor:pointer;
+  position:relative;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;
+}
+.city-shot:hover{transform:translateY(-3px) scale(1.03);box-shadow:var(--s2)}
+.city-shot img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  opacity:0;transition:opacity .45s ease;
+}
+.city-shot img.yuklendi{opacity:1}
+.city-credit{font-size:10px;color:var(--tx3);margin:2px 0 14px}
+
+/* ─── Görsel tam ekran ─── */
+#img-lightbox{
+  position:fixed;inset:0;z-index:9000;display:none;
+  align-items:center;justify-content:center;padding:24px;
+  background:rgba(4,10,20,.92);backdrop-filter:blur(6px);cursor:zoom-out;
+}
+#img-lightbox.acik{display:flex;animation:secIn .22s ease}
+#img-lightbox img{max-width:100%;max-height:82vh;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#img-lightbox .lb-cap{
+  position:absolute;left:24px;right:24px;bottom:24px;text-align:center;
+  color:rgba(255,255,255,.82);font-size:12px;font-weight:600;
+}
+#img-lightbox .lb-close{
+  position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;
+  width:38px;height:38px;border-radius:50%;font-size:16px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;
+}
+
+/* ─── Popüler destinasyon şeridi ─── */
+.dest-head{
+  display:flex;align-items:center;gap:8px;margin:0 0 12px;
+  font-size:14px;font-weight:800;color:var(--tx);
+}
+.dest-head .dh-sub{
+  margin-left:auto;font-size:11.5px;font-weight:600;color:var(--tx3);
+}
+.dest-strip{
+  display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.dest-strip::-webkit-scrollbar{display:none}
+.dest-card{
+  position:relative;flex:0 0 178px;height:132px;border-radius:16px;
+  overflow:hidden;cursor:pointer;scroll-snap-align:start;
+  border:1px solid var(--bdr);box-shadow:var(--s1);
+  background:linear-gradient(135deg,#0C1E3D,#0891B2);
+  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s;
+}
+.dest-card:hover{transform:translateY(-5px);box-shadow:var(--s3)}
+.dest-card img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .45s ease,transform .5s cubic-bezier(.22,1,.36,1);
+}
+.dest-card img.yuklendi{opacity:1}
+/* ─── Trend kartı: metin taşması ─── */
+/* Alt blok bottom:0'a sabitli olduğu için uzun ad + 3 satır etiket
+   yukarı doğru büyüyüp rozetlerin üstüne biniyordu. */
+.trend-card{height:296px;aspect-ratio:auto!important;width:196px}
+.trend-card-overlay{
+  background:linear-gradient(to bottom,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,.55) 58%,rgba(0,0,0,.92) 100%);
+}
+.trend-card-bottom{padding:12px;max-height:66%;overflow:hidden}
+.trend-name{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;font-size:13.5px;
+}
+.trend-location{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.trend-tags{flex-wrap:nowrap;overflow:hidden;margin-bottom:7px}
+.trend-tag{white-space:nowrap;flex-shrink:1;min-width:0;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.trend-cat-badge{
+  white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;
+}
+.trend-card img{opacity:0;transition:opacity .45s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+.trend-card img.yuklendi{opacity:1}
+.trend-card{background:linear-gradient(135deg,#0C1E3D,#0369A1,#0891B2)}
+.dest-ghost{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:56px;opacity:.34;pointer-events:none;user-select:none;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.3));
+}
+.dest-card:hover img{transform:scale(1.09)}
+.dest-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(4,14,28,.88) 0%,rgba(4,14,28,.35) 45%,rgba(4,14,28,0) 75%);
+}
+.dest-body{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;color:#fff}
+.dest-name{font-size:15px;font-weight:800;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.dest-meta{font-size:10.5px;font-weight:600;opacity:.86;margin-top:2px}
+.dest-flag{
+  position:absolute;top:9px;left:9px;z-index:2;font-size:15px;
+  background:rgba(255,255,255,.9);border-radius:8px;padding:1px 6px;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.dest-go{
+  position:absolute;top:9px;right:9px;z-index:2;
+  width:24px;height:24px;border-radius:50%;
+  background:rgba(255,255,255,.22);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:12px;font-weight:800;
+  opacity:0;transform:translateX(-4px);transition:all .24s;
+}
+.dest-card:hover .dest-go{opacity:1;transform:none}
+
+/* ─── Hareket hassasiyeti ─── */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <!-- ═══ ONBOARDING ═══ -->
@@ -1695,6 +2048,9 @@ body.is-mobile .ztl-body{font-size:12.5px}
         </button>
       </div>
 
+      <!-- Popüler destinasyonlar -->
+      <div id="home-destinations" style="margin-bottom:22px"></div>
+
       <!-- Stats -->
       <div class="g4" style="margin-bottom:20px">
         <div class="stat stat-pri"><div class="stat-v">0</div><div class="stat-l">Oluşturulan Plan</div></div>
@@ -1944,7 +2300,7 @@ body.is-mobile .ztl-body{font-size:12.5px}
               <input class="form-input" id="eur-input" type="number" placeholder="100" oninput="convertCurrency()">
             </div>
             <div class="currency-grid" id="currency-grid"></div>
-            <div style="font-size:10px;color:var(--tx3);margin-top:10px;text-align:center">Yaklaşık kurlar · Güncel kur için bankanı ara</div>
+            <div id="fx-status" style="font-size:10px;color:var(--tx3);margin-top:10px;text-align:center">Kurlar yükleniyor…</div>
           </div>
         </div>
       </div>
@@ -2504,7 +2860,7 @@ body.is-mobile .ztl-body{font-size:12.5px}
               Davet veya geliştirici kodun varsa buraya gir, Pro anında açılır.
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <input class="form-input" id="redeem-input" placeholder="VOYAFY-XXXX-2026"
+              <input class="form-input" id="redeem-input" placeholder="VOYAFY-PRO-2026"
                      autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"
                      onkeyup="if(event.key==='Enter')doRedeem()" style="flex:1;min-width:180px;letter-spacing:.06em">
               <button class="tb-btn" onclick="doRedeem()" style="padding:12px 20px">Kodu Kullan</button>
@@ -2571,7 +2927,7 @@ body.is-mobile .ztl-body{font-size:12.5px}
     <!-- Orta FAB butonu -->
     <button class="bn-item" onclick="openWizard()" style="position:relative;overflow:visible">
       <div style="
-        position:absolute;top:-18px;
+        position:absolute;top:-26px;
         width:52px;height:52px;
         background:linear-gradient(135deg,var(--pri-d),var(--pri-l));
         border-radius:50%;
@@ -2581,7 +2937,7 @@ body.is-mobile .ztl-body{font-size:12.5px}
       ">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </div>
-      <span style="margin-top:26px;font-size:9.5px;font-weight:600;color:rgba(255,255,255,.5)">Planla</span>
+      <span class="bn-fab-label" style="font-weight:600;color:rgba(255,255,255,.5)">Planla</span>
     </button>
     <button class="bn-item" id="bn-budget" onclick="show('budget')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
@@ -3108,6 +3464,7 @@ function show(id) {
   if(id === 'subscription') { renderSubscription(); }
   if(id === 'trips') { initTrips(); }
   if(id === 'food') { initFood(); }
+  if(id === 'home') { guncelleAnaSayfaSayac(); }
 }
 
 // ─── Wizard ───
@@ -3287,6 +3644,77 @@ function esc(str) {
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
+// ─── İskelet Yükleyici ───
+// Dönen emoji yerine gelecek içeriğin şeklini gösteren gri kartlar.
+// Bekleme algısını kısaltır ve yükleme sırasında düzen zıplaması olmaz.
+function skeletonCards(n = 6, tip = 'food') {
+  const notlar = {
+    food:  'Yerel favoriler taranıyor…',
+    trend: 'Viral mekanlar taranıyor…',
+    city:  'Şehir bilgileri hazırlanıyor…'
+  };
+  const kart = `<div class="skel-card">
+    <div class="skel-hero"></div>
+    <div class="skel-body">
+      <div class="skel-line" style="width:62%"></div>
+      <div class="skel-line" style="width:38%;height:8px"></div>
+      <div class="skel-line" style="width:100%;height:8px;margin-top:12px"></div>
+      <div class="skel-line" style="width:84%;height:8px"></div>
+    </div>
+  </div>`;
+  return `<div class="skel-note">${notlar[tip] || 'Yükleniyor…'}</div>
+    <div class="skel-grid">${kart.repeat(n)}</div>`;
+}
+
+// ─── Onclick İçi Metin Kaçışı ───
+// Şehir/mekan adında kesme işareti olduğunda (Val d'Isère, Sant'Angelo,
+// L'Antica…) onclick="fn('...')" ifadesi ortadan kırılıyordu. Bu yardımcı
+// metni önce JS dizesi, sonra HTML özniteliği olarak güvenli hâle getirir.
+function jsq(str) {
+  return esc(String(str == null ? '' : str)
+    .replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '));
+}
+
+// ─── Sınırlı Zengin Metin ───
+// AI yanıtlarında <b> ile vurgulanan mekan adlarını korumak istiyoruz ama
+// geri kalan her şey kaçırılmalı. İzin verilen etiketler dışındakiler metne
+// dönüşür; böylece hem vurgu çalışır hem de script/img enjeksiyonu kapanır.
+function rich(str) {
+  return esc(str)
+    .replace(/&lt;(\/?)(b|strong|i|em|u|small)&gt;/gi, '<$1$2>')
+    .replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+}
+
+// ─── Bağlantı Doğrulama ───
+// Rezervasyon linki kullanıcı/AI kaynaklı; javascript: gibi şemalar
+// tıklanabilir hâle gelmesin diye sadece http(s) geçirilir.
+function safeLink(url) {
+  const u = String(url || '').trim();
+  if(!u) return '';
+  if(/^https?:\/\//i.test(u)) return u;
+  if(/^[a-z][a-z0-9+.-]*:/i.test(u)) return '';  // javascript:, data: vb.
+  return 'https://' + u;                          // "uffizi.it" gibi girişler
+}
+
+// ─── Zaman Aşımlı İstek ───
+// Sağlayıcı yanıt vermediğinde spinner sonsuza kadar dönüyordu.
+// Her AI çağrısı artık en fazla AI_TIMEOUT_MS bekler ve anlaşılır hata verir.
+const AI_TIMEOUT_MS = 60000;
+async function aiFetch(url, opts, ms = AI_TIMEOUT_MS) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } catch(err) {
+    if(err.name === 'AbortError') {
+      throw new Error('Sağlayıcı ' + Math.round(ms/1000) + ' saniyede yanıt vermedi. Bağlantını kontrol edip tekrar dene.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ─── AI Hata Yorumlayıcı ───
 // Sağlayıcıdan gelen ham mesajı kullanıcının anlayacağı bir açıklamaya çevirir.
 function aiErrorHint(status, detail) {
@@ -3397,9 +3825,10 @@ function updateStorageUsage() {
 }
 
 function clearCityCache() {
-  if(!confirm('Önbellekteki şehir kartları silinsin mi? Planların ve bütçen etkilenmez.')) return;
-  try { localStorage.removeItem('voyafy_city_cache'); } catch(e) {}
+  if(!confirm('Önbellekteki şehir ve mekan kartları silinsin mi? Planların ve bütçen etkilenmez.')) return;
+  try { localStorage.removeItem('voyafy_city_cache'); localStorage.removeItem('voyafy_food_cache'); } catch(e) {}
   Object.keys(cityCache).forEach(k => delete cityCache[k]);
+  if(typeof _foodCache === 'object') Object.keys(_foodCache).forEach(k => delete _foodCache[k]);
   updateStorageUsage();
   _backupStatus('Şehir önbelleği temizlendi.', true);
 }
@@ -3415,7 +3844,15 @@ window.addEventListener('unhandledrejection', e => {
 });
 
 // ─── Provider ───
-let currentProvider = localStorage.getItem('voyafy_provider') || 'voyafy';
+// Eski sürümlerden kalan (grok, gemini …) bir sağlayıcı kaydı Ayarlar'ı
+// çökertmesin diye tanınmayan değer sessizce Voyafy AI'ya düşer.
+const KNOWN_PROVIDERS = ['voyafy','claude','openai'];
+let currentProvider = (() => {
+  const saved = localStorage.getItem('voyafy_provider') || 'voyafy';
+  if(KNOWN_PROVIDERS.includes(saved)) return saved;
+  try { localStorage.setItem('voyafy_provider','voyafy'); } catch(e) {}
+  return 'voyafy';
+})();
 
 const VOYAFY_PROXY = 'https://lively-darkness-80fd.furkan8093.workers.dev/';
 
@@ -3448,6 +3885,7 @@ const PROVIDER_CFG = {
 };
 
 function selectProvider(p) {
+  if(!PROVIDER_CFG[p]) p = 'voyafy';   // tanınmayan sağlayıcıda çökme
   currentProvider = p;
   localStorage.setItem('voyafy_provider', p);
   const cfg = PROVIDER_CFG[p];
@@ -3555,7 +3993,7 @@ async function testApiKey() {
       };
     }
 
-    const res = await fetch(cfg.baseUrl, fetchOpts);
+    const res = await aiFetch(cfg.baseUrl, fetchOpts, 20000);
     if(res.ok) {
       statusEl.innerHTML = `<span style="color:var(--grn)">✅ Bağlantı başarılı! Model: <b>${model}</b> çalışıyor.</span>`;
     } else {
@@ -3707,19 +4145,20 @@ function renderPlan(data, sec) {
   const prioClass = {must:'pb-must',rec:'pb-rec',opt:'pb-opt'};
 
   const tagChips = wizData.interests.length
-    ? wizData.interests.map(i=>`<span style="display:inline-flex;align-items:center;gap:3px;background:var(--surf2);border:1px solid var(--bdr);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;color:var(--tx2)">${i}</span>`).join(' ')
+    ? wizData.interests.map(i=>`<span style="display:inline-flex;align-items:center;gap:3px;background:var(--surf2);border:1px solid var(--bdr);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;color:var(--tx2)">${esc(i)}</span>`).join(' ')
     : '';
-  let html = `<div class="sec-hd">
-    <div class="sec-title">✈ ${wizData.city} · ${wizData.days} Gün</div>
+  let html = `<div id="plan-visual"></div>
+  <div class="sec-hd">
+    <div class="sec-title">✈ ${esc(wizData.city)} · ${esc(wizData.days)} Gün</div>
     <div class="sec-sub" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px">
-      <span>${wizData.pax}</span><span>·</span><span>${wizData.pace}</span><span>·</span><span>${wizData.hotel}</span><span>·</span><span>€${wizData.budget||'—'}</span>
+      <span>${esc(wizData.pax)}</span><span>·</span><span>${esc(wizData.pace)}</span><span>·</span><span>${esc(wizData.hotel)}</span><span>·</span><span>€${esc(wizData.budget||'—')}</span>
       ${tagChips ? `<span>·</span>${tagChips}` : ''}
     </div>
   </div>`;
 
-  if(data.ztl_warning) html += `<div class="ztl"><div class="ztl-hd"><span class="ztl-icon">🚫</span><span class="ztl-title">ZTL Uyarısı</span></div><div class="ztl-body">${data.ztl_warning}</div></div>`;
+  if(data.ztl_warning) html += `<div class="ztl"><div class="ztl-hd"><span class="ztl-icon">🚫</span><span class="ztl-title">ZTL Uyarısı</span></div><div class="ztl-body">${rich(data.ztl_warning)}</div></div>`;
 
-  if(data.summary) html += `<div class="al al-pri" style="margin-bottom:16px"><h4>📋 Gezi Özeti</h4><p>${data.summary}</p>${data.logistics?`<p style="margin-top:6px"><b>🚇 Ulaşım:</b> ${data.logistics}</p>`:''}</div>`;
+  if(data.summary) html += `<div class="al al-pri" style="margin-bottom:16px"><h4>📋 Gezi Özeti</h4><p>${rich(data.summary)}</p>${data.logistics?`<p style="margin-top:6px"><b>🚇 Ulaşım:</b> ${rich(data.logistics)}</p>`:''}</div>`;
 
   // ── Rota Haritası ──
   html += renderRouteMap(data.days || [], wizData.city);
@@ -3741,12 +4180,12 @@ function renderPlan(data, sec) {
       ...extractBold(d.evening)
     ].filter(Boolean);
 
-    html += `<div class="day open">
+    html += `<div class="day open reveal">
       <div class="day-hd" onclick="this.parentElement.classList.toggle('open')">
         <div class="dnum"><span class="n">${d.day}</span><span class="m">Gün</span></div>
         <div class="day-info">
-          <div class="day-title">${d.title||city+' · Gün '+d.day}</div>
-          <div class="day-meta">${d.highlights||''}</div>
+          <div class="day-title">${esc(d.title||city+' · Gün '+d.day)}</div>
+          <div class="day-meta">${rich(d.highlights||'')}</div>
         </div>
         <div class="day-arr">${chevron}</div>
       </div>
@@ -3754,20 +4193,20 @@ function renderPlan(data, sec) {
         <div class="tl">
           <div class="tli">
             <div class="tl-t m">Sabah</div><div class="tl-dot m"></div>
-            <div class="tl-c">${d.morning||''}
-              <br><a class="maps-btn" style="margin-top:6px" onclick="mapsNearby('top rated attractions','${city}')" href="javascript:void(0)">📍 Müze & Aktivite Ara</a>
+            <div class="tl-c">${rich(d.morning||'')}
+              <br><a class="maps-btn" style="margin-top:6px" onclick="mapsNearby('top rated attractions','${jsq(city)}')" href="javascript:void(0)">📍 Müze & Aktivite Ara</a>
             </div>
           </div>
           <div class="tli">
             <div class="tl-t n">Öğle</div><div class="tl-dot n"></div>
-            <div class="tl-c">${d.noon||''}
-              <br><a class="maps-btn" style="margin-top:6px" onclick="mapsNearby('restaurant','${city}')" href="javascript:void(0)">📍 Restoran Ara</a>
+            <div class="tl-c">${rich(d.noon||'')}
+              <br><a class="maps-btn" style="margin-top:6px" onclick="mapsNearby('restaurant','${jsq(city)}')" href="javascript:void(0)">📍 Restoran Ara</a>
             </div>
           </div>
           <div class="tli">
             <div class="tl-t e">Akşam</div><div class="tl-dot e"></div>
-            <div class="tl-c">${d.evening||''}
-              <br><a class="maps-btn" style="margin-top:6px" onclick="mapsNearby('best restaurants dinner','${city}')" href="javascript:void(0)">📍 Akşam Yemeği Ara</a>
+            <div class="tl-c">${rich(d.evening||'')}
+              <br><a class="maps-btn" style="margin-top:6px" onclick="mapsNearby('best restaurants dinner','${jsq(city)}')" href="javascript:void(0)">📍 Akşam Yemeği Ara</a>
             </div>
           </div>
         </div>
@@ -3775,10 +4214,10 @@ function renderPlan(data, sec) {
         <div class="day-maps-bar">
           <span class="day-maps-bar-label">🗺 ${d.day}. Gün:</span>
           ${places.length > 0
-            ? `<a class="maps-btn" onclick="mapsRoute([${places.map(p=>`'${p.replace(/'/g,'')}, ${city}'`).join(',')}])" href="javascript:void(0)">📍 Rotayı Google Maps'te Aç (${places.length} durak)</a>`
-            : `<a class="maps-btn" onclick="mapsCity('${city}')" href="javascript:void(0)">📍 ${city}'i Haritada Gör</a>`}
-          <a class="maps-btn" onclick="mapsNearby('top rated restaurants','${city}')" href="javascript:void(0)">⭐ En İyi Restoranlar</a>
-          <a class="maps-btn" onclick="mapsNearby('things to do','${city}')" href="javascript:void(0)">🎯 Aktiviteler</a>
+            ? `<a class="maps-btn" onclick="mapsRoute([${places.map(p=>`'${jsq(p)}, ${jsq(city)}'`).join(',')}])" href="javascript:void(0)">📍 Rotayı Google Maps'te Aç (${places.length} durak)</a>`
+            : `<a class="maps-btn" onclick="mapsCity('${jsq(city)}')" href="javascript:void(0)">📍 ${esc(city)}'i Haritada Gör</a>`}
+          <a class="maps-btn" onclick="mapsNearby('top rated restaurants','${jsq(city)}')" href="javascript:void(0)">⭐ En İyi Restoranlar</a>
+          <a class="maps-btn" onclick="mapsNearby('things to do','${jsq(city)}')" href="javascript:void(0)">🎯 Aktiviteler</a>
         </div>
       </div>
     </div>`;
@@ -3788,7 +4227,7 @@ function renderPlan(data, sec) {
   if(data.tips?.length) {
     html += `<div class="sec-hd" style="margin-top:8px"><div class="sec-title" style="font-size:16px">💡 İpuçları</div></div><div class="g2" style="margin-bottom:20px">`;
     data.tips.forEach(t => {
-      html += `<div class="tip ${tipClass[t.type]||'tip-info'}"><h4>${t.title}</h4><p>${t.text}</p></div>`;
+      html += `<div class="tip ${tipClass[t.type]||'tip-info'}"><h4>${esc(t.title)}</h4><p>${rich(t.text)}</p></div>`;
     });
     html += `</div>`;
   }
@@ -3796,12 +4235,13 @@ function renderPlan(data, sec) {
   if(data.reservations?.length) {
     html += `<div class="card"><div class="card-hd">📋 Rezervasyon Listesi</div><div class="card-bd">`;
     data.reservations.forEach(r => {
-      html += `<div class="ci"><div class="cb" onclick="toggleCb(this)"></div><div class="ci-text"><div class="ci-label">${r.name}<span class="pb ${prioClass[r.priority]||'pb-opt'}">${prioLabel[r.priority]||'OPSİYONEL'}</span></div><div class="ci-desc">${r.note||''}</div></div></div>`;
+      html += `<div class="ci"><div class="cb" onclick="toggleCb(this)"></div><div class="ci-text"><div class="ci-label">${esc(r.name)}<span class="pb ${prioClass[r.priority]||'pb-opt'}">${prioLabel[r.priority]||'OPSİYONEL'}</span></div><div class="ci-desc">${rich(r.note||'')}</div></div></div>`;
     });
     html += `</div></div>`;
   }
 
   sec.innerHTML = html;
+  sehirKapagiBas('plan-visual', wizData.city);   // şehrin ikonik görselleri
 }
 
 // ─── Generate Plan (Claude API) ───
@@ -3881,7 +4321,7 @@ async function generatePlan() {
       };
     }
 
-    const res = await fetch(cfg.baseUrl, fetchOpts);
+    const res = await aiFetch(cfg.baseUrl, fetchOpts);
 
     if(!res.ok) {
       let apiDetail = '';
@@ -3984,13 +4424,13 @@ function renderSpots(){
   }
   const emoji=cat=>(CAT_EMOJIS[cat]||'📌');
   grid.innerHTML=spots.map(s=>`
-    <div class="spot-card">
+    <div class="spot-card reveal">
       <button class="spot-del" onclick="deleteSpot(${s.id})">✕</button>
       <div class="spot-emoji">${emoji(s.cat)}</div>
-      <div class="spot-name">${s.name}</div>
-      <div class="spot-city">📍 ${s.city}${s.source?` · via ${s.source}`:''}</div>
-      ${s.note?`<div style="font-size:12px;color:var(--tx3);margin-top:6px;line-height:1.4">${s.note}</div>`:''}
-      <span class="spot-cat">${s.cat}</span>
+      <div class="spot-name">${esc(s.name)}</div>
+      <div class="spot-city">📍 ${esc(s.city)}${s.source?` · via ${esc(s.source)}`:''}</div>
+      ${s.note?`<div style="font-size:12px;color:var(--tx3);margin-top:6px;line-height:1.4">${esc(s.note)}</div>`:''}
+      <span class="spot-cat">${esc(s.cat)}</span>
     </div>`).join('');
 }
 
@@ -4090,17 +4530,17 @@ function nearbyPanelHTML(city) {
     {icon:'⭐',label:'Top Rated',q:'top rated attractions'},
   ];
   return `<div class="nearby-panel">
-    <div class="nearby-title">📍 Google Maps'te Keşfet — ${c||'Şehir seç'}</div>
+    <div class="nearby-title">📍 Google Maps'te Keşfet — ${esc(c)||'Şehir seç'}</div>
     <div class="nearby-grid">
       ${cats.map(cat=>`
-        <div class="nearby-item" onclick="mapsNearby('${cat.q}','${c}')">
+        <div class="nearby-item" onclick="mapsNearby('${cat.q}','${jsq(c)}')">
           <div class="nearby-item-icon">${cat.icon}</div>
           <div class="nearby-item-label">${cat.label}</div>
         </div>`).join('')}
     </div>
     <div style="margin-top:10px;display:flex;gap:8px">
       <input class="form-input" id="maps-custom-q" placeholder="Özel arama: 'en iyi kahvaltı yerleri'..." style="flex:1;font-size:14px">
-      <button class="maps-btn" style="padding:8px 12px" onclick="mapsNearby(document.getElementById('maps-custom-q').value,'${c}')">🔍 Ara</button>
+      <button class="maps-btn" style="padding:8px 12px" onclick="mapsNearby(document.getElementById('maps-custom-q').value,'${jsq(c)}')">🔍 Ara</button>
     </div>
   </div>`;
 }
@@ -4135,14 +4575,68 @@ const CATS = {
   diger:      { label:'Diğer',            icon:'💡', color:'#6B7280' }
 };
 
+// Buradaki oranlar yalnızca ilk açılış / çevrimdışı yedeğidir; uygulama
+// açıldığında ECB verisiyle güncellenir. Sabit kalan kurlar zamanla ciddi
+// biçimde şaşıyordu (TRY 38.2 iken gerçeği 56'nın üzerindeydi).
 const CURRENCIES = [
-  { flag:'🇹🇷', code:'TRY', name:'Türk Lirası',    rate:38.2  },
-  { flag:'🇬🇧', code:'GBP', name:'Pound',           rate:0.856 },
-  { flag:'🇺🇸', code:'USD', name:'Amerikan Doları', rate:1.085 },
-  { flag:'🇨🇭', code:'CHF', name:'İsviçre Frangı',  rate:0.965 },
-  { flag:'🇨🇿', code:'CZK', name:'Çek Korunası',    rate:25.3  },
-  { flag:'🇸🇪', code:'SEK', name:'İsveç Kronası',   rate:11.4  }
+  { flag:'🇹🇷', code:'TRY', name:'Türk Lirası',    rate:56.30 },
+  { flag:'🇬🇧', code:'GBP', name:'Pound',           rate:0.859 },
+  { flag:'🇺🇸', code:'USD', name:'Amerikan Doları', rate:1.162 },
+  { flag:'🇨🇭', code:'CHF', name:'İsviçre Frangı',  rate:0.941 },
+  { flag:'🇨🇿', code:'CZK', name:'Çek Korunası',    rate:24.19 },
+  { flag:'🇸🇪', code:'SEK', name:'İsveç Kronası',   rate:11.10 }
 ];
+
+const FX_URL = 'https://api.frankfurter.dev/v1/latest?base=EUR&symbols=';
+const FX_TTL = 12 * 3600 * 1000;   // günde iki kez yeterli — ECB günlük yayınlar
+let _fxDate = null;
+
+function _applyFxRates(rates, date) {
+  let hit = 0;
+  CURRENCIES.forEach(c => {
+    const r = rates && rates[c.code];
+    if(typeof r === 'number' && isFinite(r) && r > 0) { c.rate = r; hit++; }
+  });
+  if(hit) _fxDate = date || null;
+  return hit;
+}
+
+function _fxTarih(iso) {
+  if(!iso) return '—';
+  const d = new Date(iso + 'T00:00:00');
+  return isNaN(d) ? iso : d.toLocaleDateString('tr-TR', {day:'numeric', month:'short', year:'numeric'});
+}
+
+function _fxStatus(text) {
+  const el = document.getElementById('fx-status');
+  if(el) el.textContent = text;
+}
+
+async function refreshRates() {
+  const cached = safeParse('voyafy_fx', {});
+  if(cached && cached.rates && _applyFxRates(cached.rates, cached.date)) {
+    convertCurrency();
+    _fxStatus('Kur: ' + _fxTarih(cached.date) + ' · güncelleniyor…');
+    if(Date.now() - (cached.at || 0) < FX_TTL) {
+      _fxStatus('Kur: ' + _fxTarih(cached.date) + ' · Avrupa Merkez Bankası');
+      return;
+    }
+  }
+  try {
+    const url = FX_URL + CURRENCIES.map(c => c.code).join(',');
+    const res = await aiFetch(url, {}, 8000);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    if(!_applyFxRates(j.rates, j.date)) throw new Error('Kur verisi boş');
+    safeSave('voyafy_fx', { rates: j.rates, date: j.date, at: Date.now() });
+    convertCurrency();
+    _fxStatus('Kur: ' + _fxTarih(j.date) + ' · Avrupa Merkez Bankası');
+  } catch(e) {
+    _fxStatus(_fxDate
+      ? 'Kur: ' + _fxTarih(_fxDate) + ' (çevrimdışı — son bilinen)'
+      : 'Kurlar güncellenemedi — yaklaşık değerler gösteriliyor');
+  }
+}
 
 function saveExpenses() { safeSave('voyafy_expenses', expenses); }
 
@@ -4200,7 +4694,7 @@ function renderBudget() {
     catGrid.innerHTML = Object.entries(CATS).map(([key, c]) => {
       const sum  = expenses.filter(e => e.cat === key).reduce((s,e) => s+e.amount, 0);
       const cpct = total > 0 ? (sum/total*100).toFixed(0) : 0;
-      return `<div class="cat-card" onclick="filterCat('${key}')">
+      return `<div class="cat-card reveal" onclick="filterCat('${key}')">
         <div class="cat-icon">${c.icon}</div>
         <div class="cat-name">${c.label}</div>
         <div class="cat-amount">€${sum.toFixed(0)}</div>
@@ -4222,7 +4716,7 @@ function renderBudget() {
         return `<div class="expense-row">
           <div class="expense-cat-dot" style="background:${c.color}"></div>
           <span style="font-size:16px">${c.icon}</span>
-          <div class="expense-desc">${e.desc}<div class="expense-day">${e.day} · ${c.label}</div></div>
+          <div class="expense-desc">${esc(e.desc)}<div class="expense-day">${esc(e.day)} · ${c.label}</div></div>
           <div class="expense-amount">€${e.amount.toFixed(2)}</div>
           <button class="expense-del" onclick="deleteExpense(${e.id})">✕</button>
         </div>`;
@@ -4264,6 +4758,7 @@ function initBudget() {
   if(ti && budgetTotal) ti.value = budgetTotal;
   if(di && budgetDays)  di.value = budgetDays;
   convertCurrency();
+  refreshRates();      // ECB kurlarını tazele (önbellekliyse anında döner)
   updateBudgetTotal();
   renderBudget();
 }
@@ -4367,10 +4862,10 @@ function renderReservations() {
             <div class="res-cb ${r.done?'on':''}" onclick="toggleResDone(${r.id})"></div>
             <span style="font-size:18px">${catIcon}</span>
             <div class="res-info">
-              <div class="res-name ${r.done?'crossed':''}">${r.name}
+              <div class="res-name ${r.done?'crossed':''}">${esc(r.name)}
                 <span class="res-prio ${r.prio}">${r.prio==='must'?'ŞART':r.prio==='rec'?'ÖNERİLİR':'OPSİYONEL'}</span>
               </div>
-              <div class="res-meta">${r.cat} ${dateStr} ${r.note?'· '+r.note.slice(0,50)+(r.note.length>50?'…':''):''}</div>
+              <div class="res-meta">${esc(r.cat)} ${dateStr} ${r.note?'· '+esc(r.note.slice(0,50))+(r.note.length>50?'…':''):''}</div>
             </div>
             <div class="res-badges">
               ${r.note||r.link?`<button onclick="toggleResExpand(${r.id})" style="font-size:11px;color:var(--tx3);padding:3px 8px;border:1px solid var(--bdr);border-radius:6px">Detay</button>`:''}
@@ -4378,11 +4873,11 @@ function renderReservations() {
             </div>
           </div>
           ${r.note||r.link?`<div class="res-expand">
-            ${r.note?`<p style="margin-bottom:8px">${r.note}</p>`:''}
+            ${r.note?`<p style="margin-bottom:8px">${esc(r.note)}</p>`:''}
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              ${r.link?`<a class="res-link" href="${r.link}" target="_blank">🔗 Rezervasyon / Bilet →</a>`:''}
-              <a class="maps-btn" onclick="mapsSearch('${r.name.replace(/'/g,'')}','${wizData.city||''}')" href="javascript:void(0)">📍 Google Maps'te Gör</a>
-              <a class="maps-btn" onclick="mapsSearch('${r.name.replace(/'/g,'')} reviews','${wizData.city||''}')" href="javascript:void(0)">⭐ Yorumları İncele</a>
+              ${safeLink(r.link)?`<a class="res-link" href="${esc(safeLink(r.link))}" target="_blank" rel="noopener noreferrer">🔗 Rezervasyon / Bilet →</a>`:''}
+              <a class="maps-btn" onclick="mapsSearch('${jsq(r.name)}','${jsq(wizData.city||'')}')" href="javascript:void(0)">📍 Google Maps'te Gör</a>
+              <a class="maps-btn" onclick="mapsSearch('${jsq(r.name)} reviews','${jsq(wizData.city||'')}')" href="javascript:void(0)">⭐ Yorumları İncele</a>
             </div>
           </div>`:''}
         </div>`;
@@ -4993,19 +5488,20 @@ async function aiGenerateCity(cityName) {
 
 {"name":"${cityName}","flag":"bayrak_emoji","ztl":[{"name":"bölge","hours":"saatler","note":"açıklama","fine":"ceza"}],"parking":[{"name":"otopark","meta":"konum","price":"fiyat","color":"green"},{"name":"otopark2","meta":"konum","price":"fiyat","color":"amber"}],"transit":[{"icon":"🚇","name":"ulaşım","meta":"bilet fiyatıyla detay","tag":"rec","tagText":"Önerilen"},{"icon":"🚌","name":"otobüs","meta":"detay","tag":"paid","tagText":"Ücretli"}],"tips":[{"type":"gold","title":"ipucu başlığı","text":"ipucu"},{"type":"warn","title":"uyarı","text":"uyarı metni"},{"type":"info","title":"bilgi","text":"bilgi"}],"trainLink":"https://...","daytrips":[{"city":"yakın şehir","flag":"🏛","time":"1.5 saat","transport":"🚂 Tren","cost":"€20","highlight":"özellik"},{"city":"şehir2","flag":"🏔","time":"2 saat","transport":"🚌 Otobüs","cost":"€15","highlight":"özellik"}],"dna":{"tag":"kısa şehir tanımı","currency":"para birimi ve sembol","transit":"ulaşım özeti","meals":"öğle 12-14 · akşam 19-22","budget":"Ucuz €X · Orta €Y · Pahalı €Z","words":"Teşekkür · Rica · Nerede · Kaç para · Özür","tip":"en önemli ipucu","mistake":"en yaygın hata","seasons":[1,1,2,3,3,3,3,3,2,2,1,1],"bestMonth":"en iyi ay açıklaması"}}
 
-Kurallar: seasons dizisi TAM OLARAK 12 sayı içermeli (0=kaçın 1=düşük 2=orta 3=yüksek). ZTL yoksa "ztl":[] yaz. Türkçe yaz.`;
+Kurallar: seasons dizisi TAM OLARAK 12 sayı içermeli (0=kaçın 1=düşük 2=orta 3=yüksek). ZTL yoksa "ztl":[] yaz. Türkçe yaz.
+Sayılar: en az 4 otopark, 4 ulaşım seçeneği, 5 ipucu ve 4 günübirlik rota ver — şablondaki örnek sayıyla yetinme.`;
 
   let fetchOpts;
   if(currentProvider === 'claude' || currentProvider === 'voyafy') {
     const isProxy = currentProvider === 'voyafy';
     fetchOpts = {method:'POST',headers:{'Content-Type':'application/json',...(isProxy?{}:{'x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'})},
-      body:JSON.stringify({model:getModel(),max_tokens:4096,messages:[{role:'user',content:prompt}]})};
+      body:JSON.stringify({model:getModel(),max_tokens:8000,messages:[{role:'user',content:prompt}]})};
   } else {
     fetchOpts = {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
-      body:JSON.stringify({model:getModel(),max_tokens:4096,messages:[{role:'user',content:prompt}]})};
+      body:JSON.stringify({model:getModel(),max_tokens:8000,messages:[{role:'user',content:prompt}]})};
   }
 
-  const res = await fetch(cfg.baseUrl, fetchOpts);
+  const res = await aiFetch(cfg.baseUrl, fetchOpts);
   if(!res.ok) {
     let detail = '';
     try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
@@ -5069,11 +5565,7 @@ async function searchCity() {
 
   // AI üret
   const content = document.getElementById('log-content');
-  content.innerHTML = `<div class="gen-wrap">
-    <div class="gen-spinner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
-    <div class="gen-title">${cityName} için bilgi üretiliyor…</div>
-    <div class="gen-sub">AI ZTL, otopark, ulaşım ve ipuçlarını hazırlıyor</div>
-  </div>`;
+  content.innerHTML = skeletonCards(4, 'city');
 
   try {
     const data = await aiGenerateCity(cityName);
@@ -5155,8 +5647,9 @@ function renderCityData(data, key) {
   ).join('');
 
   document.getElementById('log-content').innerHTML = `
+    <div id="city-visual"></div>
     <div class="al al-pri" style="margin-bottom:16px">
-      <h4>${data.flag} ${data.name} — Hızlı Özet</h4>
+      <h4>${data.flag} ${esc(data.name)} — Hızlı Özet</h4>
       <p>ZTL bölgesi: <b>${data.ztl.length} adet</b> · Park seçeneği: <b>${data.parking.length} öneri</b> · Ulaşım: <b>${data.transit.length} seçenek</b></p>
     </div>
     <div class="log-grid">
@@ -5188,6 +5681,7 @@ function renderCityData(data, key) {
       <h4>🚆 Tren Rezervasyonu</h4>
       <p>Şehirler arası tren bileti için: <a class="tip-link" href="${data.trainLink}" target="_blank">${data.trainLink}</a> — En az 2 hafta önceden al, %50+ indirim bulabilirsin.</p>
     </div>
+    ${(()=>{ setTimeout(()=>sehirKapagiBas('city-visual', data.name), 0); return ''; })()}
     ${(()=>{const trips=DAYTRIPS[key]||data.daytrips||[];return trips.length ? `
     <div style="margin-top:20px">
       <div class="sec-hd" style="margin-bottom:12px">
@@ -5288,7 +5782,8 @@ function buildDNACard(c, key, highlight) {
       ${bestM ? `<div style="font-size:11.5px;color:var(--sec-d);margin-top:4px;font-weight:600">⭐ En iyi: ${bestM}</div>` : ''}
     </div>` : '';
   const hlStyle = highlight ? 'box-shadow:0 0 0 2px var(--pri),0 8px 24px rgba(14,165,233,.2);animation:ob-checkpop .4s ease both;' : '';
-  return `<div class="dna" data-dna-key="${sKey}" style="${hlStyle}">
+  return `<div class="dna reveal" data-dna-key="${sKey}" data-dna-city="${esc(c.name)}" style="${hlStyle}">
+    <div class="dna-cover"></div>
     <div class="dna-hd"><div class="dna-flag">${c.flag}</div><div style="flex:1"><div class="dna-name">${c.name}</div><div class="dna-tag">${c.tag}${highlight?'<span style="margin-left:8px;font-size:10px;background:var(--pri);color:#fff;padding:2px 7px;border-radius:999px;font-weight:700">YENİ</span>':''}</div></div></div>
     <div class="dna-body">
       <div class="dna-row"><div class="dna-key">💶 Para birimi</div><div class="dna-val">${c.currency}</div></div>
@@ -5316,6 +5811,7 @@ function renderCities(filter, highlightKey) {
     .join('');
   const dbCards = CITIES.map(c => buildDNACard(c)).join('');
   el.innerHTML = cacheCards + dbCards;
+  dnaKapaklariniDoldur();
   if(highlightKey) {
     const newCard = el.querySelector('[data-dna-key="'+highlightKey+'"]');
     if(newCard) setTimeout(() => newCard.scrollIntoView({behavior:'smooth', block:'start'}), 100);
@@ -5428,13 +5924,14 @@ function buildTrendCard(spot) {
         ${spot.igPosts}
        </span>`;
 
-  const tags = (spot.tags||[]).slice(0,3).map(t=>`<span class="trend-tag">${t}</span>`).join('');
+  const tags = (spot.tags||[]).slice(0,2).map(t=>`<span class="trend-tag">${esc(t)}</span>`).join('');
 
   const tkUrl = `https://www.tiktok.com/search?q=${encodeURIComponent(spot.tkQuery||spot.name)}`;
   const igUrl = `https://www.instagram.com/explore/tags/${spot.igTag||spot.name.replace(/\s/g,'')}/`;
 
-  return `<div class="trend-card" title="${spot.why||''}">
-    <img src="${imgUrl}" alt="${spot.name}" loading="lazy" onerror="this.style.background='linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)';this.style.display='block'">
+  return `<div class="trend-card reveal" title="${esc(spot.why||'')}">
+    <img src="${imgUrl}" alt="${esc(spot.name)}" decoding="async"
+         onload="this.classList.add('yuklendi')" onerror="this.remove()">
     <div class="trend-card-overlay"></div>
     <div class="trend-card-top">
       ${platformBadge}
@@ -5512,7 +6009,7 @@ async function generateTrendSpots() {
       opts = {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
         body:JSON.stringify({model:getModel(),max_tokens:1024,messages:[{role:'user',content:prompt}]})};
     }
-    const res = await fetch(cfg.baseUrl, opts);
+    const res = await aiFetch(cfg.baseUrl, opts);
     if(!res.ok) {
       let detail = '';
       try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
@@ -5624,6 +6121,10 @@ function renderTrendCards() {
   }
 
   html += buildTrendWhySection(filtered);
+  if(currentTrendCity) {
+    const ad = currentTrendCity.charAt(0).toUpperCase() + currentTrendCity.slice(1);
+    html += `<button class="more-btn" id="trend-more-btn" onclick="moreTrend()">✨ ${esc(ad)} için daha fazla trend mekan öner</button>`;
+  }
   container.innerHTML = html;
 }
 
@@ -5651,7 +6152,16 @@ function loadTrending() {
 
 const _trendCache = {};
 
-async function generateTrendSpotsForCity(cityName) {
+// Elimizdeki mekanları AI'ya "bunları tekrar etme" diye bildiren not.
+function _trendExcludeNote(cityName) {
+  const k = cityName.toLowerCase();
+  const varOlan = (TREND_DB[k] || []).map(sp => sp.name);
+  return varOlan.length
+    ? '\nBu mekanları TEKRAR ETME, tamamen farklılarını öner: ' + varOlan.join(', ')
+    : '';
+}
+
+async function generateTrendSpotsForCity(cityName, append = false) {
   const apiKey = getApiKey();
   const container = document.getElementById('trending-content');
 
@@ -5661,7 +6171,7 @@ async function generateTrendSpotsForCity(cityName) {
   }
 
   const cacheKey = cityName.toLowerCase();
-  if(_trendCache[cacheKey]) {
+  if(!append && _trendCache[cacheKey]) {
     TREND_DB[cacheKey] = _trendCache[cacheKey];
     currentTrendCity = cacheKey;
     currentTrendFilter = 'all';
@@ -5669,11 +6179,18 @@ async function generateTrendSpotsForCity(cityName) {
     return;
   }
 
-  container.innerHTML = `<div class="empty"><div class="empty-icon" style="animation:spin 1s linear infinite">🔥</div><div class="empty-title">${cityName} için trendler aranıyor…</div><div class="empty-sub">AI viral mekanları buluyor</div></div>`;
+  const moreBtn = document.getElementById('trend-more-btn');
+  if(append) {
+    if(moreBtn) { moreBtn.disabled = true; moreBtn.textContent = '⏳ Daha fazla mekan aranıyor…'; }
+  } else {
+    container.innerHTML = skeletonCards(6, 'trend');
+  }
 
-  const prompt = `${cityName} şehrinde TikTok ve Instagram'da viral olan 5 mekan için JSON döndür. Sadece JSON array, başka hiçbir şey yazma:
+  const prompt = `${cityName} şehrinde TikTok ve Instagram'da viral olan 10 mekan için JSON döndür. Sadece JSON array, başka hiçbir şey yazma:
 [{"id":1,"name":"Mekan Adı","location":"Semt","platform":"tiktok","views":"2.3M","likes":"180K","tags":["rooftop","view"],"why":"Neden viral açıklaması","platform2":"instagram","posts":"45K","tip":"Pratik ipucu"}]
-tags seçenekleri: rooftop, view, food, hidden, street, cafe, nature, art`;
+tags seçenekleri: rooftop, view, food, hidden, street, cafe, nature, art
+
+Kurallar: 10 mekanın hepsini doldur. Sadece ünlü noktaları değil, yerel halkın paylaştığı az bilinen yerleri de kat. Türkçe yaz.${_trendExcludeNote(cityName)}`;
 
   try {
     const cfg = PROVIDER_CFG[currentProvider];
@@ -5682,12 +6199,12 @@ tags seçenekleri: rooftop, view, food, hidden, street, cafe, nature, art`;
     if(currentProvider==='claude'||currentProvider==='voyafy') {
       const isP = currentProvider==='voyafy';
       opts = {method:'POST',headers:{'Content-Type':'application/json',...(isP?{}:{'x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'})},
-        body:JSON.stringify({model,max_tokens:1500,system:'Sadece JSON döndür.',messages:[{role:'user',content:prompt}]})};
+        body:JSON.stringify({model,max_tokens:6000,system:'Sadece JSON döndür.',messages:[{role:'user',content:prompt}]})};
     } else {
       opts = {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
-        body:JSON.stringify({model,max_tokens:1500,messages:[{role:'system',content:'Sadece JSON döndür.'},{role:'user',content:prompt}]})};
+        body:JSON.stringify({model,max_tokens:6000,messages:[{role:'system',content:'Sadece JSON döndür.'},{role:'user',content:prompt}]})};
     }
-    const res = await fetch(cfg.baseUrl, opts);
+    const res = await aiFetch(cfg.baseUrl, opts);
     if(!res.ok) {
       let detail = '';
       try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
@@ -5697,6 +6214,17 @@ tags seçenekleri: rooftop, view, food, hidden, street, cafe, nature, art`;
     const text = (currentProvider==='claude'||currentProvider==='voyafy') ? result.content[0].text : result.choices[0].message.content;
     const cleaned = text.replace(/```(?:json)?\s*/gi,'').replace(/```/g,'').trim();
     const arr = JSON.parse(cleaned.slice(cleaned.indexOf('['), cleaned.lastIndexOf(']')+1));
+
+    if(append) {
+      const varOlan = new Set((TREND_DB[cacheKey] || []).map(sp => String(sp.name).toLowerCase()));
+      const yeni = arr.filter(sp => sp && sp.name && !varOlan.has(String(sp.name).toLowerCase()));
+      TREND_DB[cacheKey] = (TREND_DB[cacheKey] || []).concat(yeni);
+      _trendCache[cacheKey] = TREND_DB[cacheKey];
+      renderTrendCards();
+      showToast(yeni.length ? '🔥 ' + yeni.length + ' yeni mekan eklendi' : 'Yeni mekan bulunamadı');
+      return;
+    }
+
     _trendCache[cacheKey] = arr;
     TREND_DB[cacheKey] = arr;
     currentTrendCity = cacheKey;
@@ -5705,8 +6233,19 @@ tags seçenekleri: rooftop, view, food, hidden, street, cafe, nature, art`;
     document.getElementById('tf-all')?.classList.add('active');
     renderTrendCards();
   } catch(e) {
-    container.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Hata</div><div class="empty-sub">${e.message}</div></div>`;
+    if(append) {
+      const b = document.getElementById('trend-more-btn');
+      if(b) { b.disabled = false; b.textContent = '🔄 Tekrar dene'; }
+      showToast('Daha fazla öneri alınamadı: ' + e.message, 4000);
+    } else {
+      container.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Hata</div><div class="empty-sub">${esc(e.message)}</div></div>`;
+    }
   }
+}
+
+function moreTrend() {
+  if(!currentTrendCity) return;
+  generateTrendSpotsForCity(currentTrendCity, true);
 }
 
 function quickTrendCity(key, flag) {
@@ -5748,11 +6287,26 @@ const SUB = {
   trialStart() { return parseInt(localStorage.getItem('voyafy_trial_start') || Date.now()); },
   daysElapsed() { return (Date.now() - this.trialStart()) / 86400000; },
   daysLeft() { return Math.max(0, Math.ceil(this.TRIAL_DAYS - this.daysElapsed())); },
-  trialUses() { return parseInt(localStorage.getItem('voyafy_trial_uses') || '0'); },
+  // Kullanım sayacı güne bağlı tutulur. Arayüz "günde 3 plan" diyordu ama
+  // sayaç hiç sıfırlanmadığı için deneme boyunca toplam 3 hak veriliyordu.
+  _today() { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); },
+  _uses() {
+    const raw = localStorage.getItem('voyafy_trial_uses');
+    if(raw === null) return { d: this._today(), n: 0 };
+    try {
+      const v = JSON.parse(raw);
+      if(v && typeof v === 'object' && typeof v.n === 'number') {
+        return v.d === this._today() ? v : { d: this._today(), n: 0 };
+      }
+    } catch(e) {}
+    return { d: this._today(), n: 0 };   // eski düz sayı kaydı: bugüne sıfırla
+  },
+  trialUses() { return this._uses().n; },
   trialUsesLeft() { return Math.max(0, this.TRIAL_MAX_USES - this.trialUses()); },
   recordUse() {
     if(!this.isPro()) {
-      localStorage.setItem('voyafy_trial_uses', (this.trialUses()+1).toString());
+      const u = this._uses();
+      safeSave('voyafy_trial_uses', { d: u.d, n: u.n + 1 });
       this.updateUI();
     }
   },
@@ -5783,7 +6337,7 @@ const SUB = {
     for(let i=0; i<s.length; i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
     return h.toString(36);
   },
-  VALID_CODES: ['1pgc06q','n0xtso','10a7hf','1qmb78i'],
+  VALID_CODES: ['1pgc06q','n0xtso','10a7hf','1qmb78i','1lp9u9b'],
   redeem(raw) {
     const code = String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
     if(!code) return { ok:false, msg:'Kod boş olamaz.' };
@@ -5834,6 +6388,32 @@ function doRedeem() {
   }
 }
 
+// Erişim kodu kutusu sayfanın altında kalıyor, kimse bulamıyordu.
+// Durum kartının içine tıklanabilir bir hatırlatma koyuyoruz.
+function _kodHatirlatma(acik) {
+  const stil = acik
+    ? 'margin-top:12px;background:var(--surf2);border:1px dashed var(--bdr2);color:var(--tx2)'
+    : 'margin-top:14px;background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.3);color:#fff';
+  return `<button onclick="odaklanKod()" style="${stil};width:100%;padding:11px;border-radius:10px;
+    font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;text-align:center">
+    🎟 Erişim kodun mu var? Buraya dokun
+  </button>`;
+}
+
+function odaklanKod() {
+  const kart = document.getElementById('redeem-card');
+  const inp = document.getElementById('redeem-input');
+  if(kart) kart.scrollIntoView({behavior:'smooth', block:'center'});
+  if(inp) {
+    setTimeout(() => {
+      inp.focus();
+      inp.style.transition = 'box-shadow .3s';
+      inp.style.boxShadow = '0 0 0 4px rgba(14,165,233,.25)';
+      setTimeout(() => { inp.style.boxShadow = ''; }, 1600);
+    }, 380);
+  }
+}
+
 function renderSubscription() {
   const rc = document.getElementById('redeem-card');
   if(rc) rc.style.display = SUB.isPro() ? 'none' : '';
@@ -5872,6 +6452,7 @@ function renderSubscription() {
           <div style="height:100%;background:#fff;border-radius:999px;width:${pct}%;transition:width .5s"></div>
         </div>
         <div style="font-size:11px;opacity:.7;margin-top:8px">${Math.ceil(SUB.daysElapsed())} / 7 gün kullanıldı</div>
+        ${_kodHatirlatma()}
       </div>`;
   } else {
     if(statusEl) statusEl.innerHTML = `
@@ -5881,7 +6462,8 @@ function renderSubscription() {
           <div style="font-size:16px;font-weight:800;color:var(--red);margin-bottom:4px">Deneme Süresi Doldu</div>
           <div style="font-size:13px;color:#7F1D1D;line-height:1.5">AI özelliklerine erişim için Pro'ya geç. Sadece $14.99/yıl.</div>
         </div>
-      </div>`;
+      </div>
+      ${_kodHatirlatma(true)}`;
     if(upgradeBtn) upgradeBtn.textContent = '🔓 Hemen Pro\'ya Geç';
   }
 }
@@ -6097,16 +6679,23 @@ const CITY_GRADIENTS = {
   prag:'linear-gradient(135deg,#614385,#516395)',
   dubai:'linear-gradient(135deg,#f7b733,#fc4a1a)',
   bali:'linear-gradient(135deg,#56ccf2,#2f80ed)',
+  venedik:'linear-gradient(135deg,#4568dc,#b06ab3)',
+  istanbul:'linear-gradient(135deg,#c94b4b,#4b134f)',
+  londra:'linear-gradient(135deg,#485563,#29323c)',
+  new:'linear-gradient(135deg,#232526,#414345)',
   default:'linear-gradient(135deg,#0369A1,#0EA5E9)'
 };
 const CITY_EMOJI = {
   paris:'🗼', floransa:'🌸', roma:'🏛', tokyo:'⛩', barselona:'🏟',
   amsterdam:'🌷', lizbon:'🚋', viyana:'🎶', prag:'🏰', dubai:'🌆',
-  bali:'🌴', istanbul:'🕌', new:'🗽', kyoto:'⛩', singapur:'🦁', default:'✈️'
+  bali:'🌴', istanbul:'🕌', new:'🗽', kyoto:'⛩', singapur:'🦁',
+  venedik:'🚤', londra:'🎡', default:'✈️'
 };
 
 function _cityKey(city) {
-  return (city||'').toLowerCase().replace(/ı/g,'i').replace(/ğ/g,'g')
+  return (city||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')   // 'İ'→'i̇' birleşik noktasını at
+    .replace(/ı/g,'i').replace(/ğ/g,'g')
     .replace(/ş/g,'s').replace(/ç/g,'c').replace(/ö/g,'o').replace(/ü/g,'u')
     .split(' ')[0];
 }
@@ -6181,14 +6770,14 @@ function initTrips() {
     const grad = _cityGradient(m.city);
     const emoji = _cityEmoji(m.city);
     const chips = (m.interests||[]).slice(0,3).map(i =>
-      `<span style="display:inline-flex;align-items:center;background:rgba(255,255,255,.15);border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:600;color:#fff">${i}</span>`
+      `<span style="display:inline-flex;align-items:center;background:rgba(255,255,255,.15);border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:600;color:#fff">${esc(i)}</span>`
     ).join('');
     return `
-    <div class="trip-card" onclick="loadSavedTrip(${t.id})">
-      <div class="trip-card-hero" style="background:${grad};position:relative">
+    <div class="trip-card reveal" onclick="loadSavedTrip(${t.id})">
+      <div class="trip-card-hero" style="background:${grad};position:relative" data-sehir="${esc(m.city)}">
         <div class="trip-card-hero-bg">${emoji}</div>
         <div style="position:absolute;inset:0;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end">
-          <div style="font-size:17px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.3)">${emoji} ${m.city}</div>
+          <div style="font-size:17px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.3)">${emoji} ${esc(m.city)}</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">${chips}</div>
         </div>
         <button onclick="deleteTrip(${t.id},event)" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.35);border:none;color:#fff;width:26px;height:26px;border-radius:50%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
@@ -6196,10 +6785,10 @@ function initTrips() {
       <div class="trip-card-body">
         <div class="trip-card-info">
           <div class="trip-card-meta">
-            <span>📅 ${m.days} gün</span>
-            <span>👥 ${m.pax}</span>
-            ${m.budget ? `<span>💰 €${m.budget}</span>` : ''}
-            <span>🏨 ${m.hotel}</span>
+            <span>📅 ${esc(m.days)} gün</span>
+            <span>👥 ${esc(m.pax)}</span>
+            ${m.budget ? `<span>💰 €${esc(m.budget)}</span>` : ''}
+            <span>🏨 ${esc(m.hotel)}</span>
           </div>
           <div style="font-size:10.5px;color:var(--tx3);margin-top:4px">${t.savedAt} tarihinde oluşturuldu</div>
         </div>
@@ -6236,6 +6825,30 @@ function initTrips() {
     ${savedCards}
     ${demoCard}
   `;
+  kartKapaklariniDoldur();
+}
+
+// Seyahat kartlarının arkasına şehrin gerçek fotoğrafını yerleştirir.
+// Görsel gelmezse degrade + emoji tasarımı olduğu gibi kalır.
+async function kartKapaklariniDoldur() {
+  const kartlar = document.querySelectorAll('.trip-card-hero[data-sehir]');
+  for(const k of kartlar) {
+    const sehir = k.dataset.sehir;
+    if(!sehir || k.dataset.dolu) continue;
+    k.dataset.dolu = '1';
+    const g = await sehirGorselleri(sehir, 1);
+    if(!g.length || !k.isConnected) continue;
+    const im = new Image();
+    im.onload = () => {
+      k.style.backgroundImage =
+        `linear-gradient(to top,rgba(4,14,28,.72),rgba(4,14,28,.15)),url("${g[0].kucuk}")`;
+      k.style.backgroundSize = 'cover';
+      k.style.backgroundPosition = 'center';
+      const hayalet = k.querySelector('.trip-card-hero-bg');
+      if(hayalet) hayalet.style.opacity = '.08';
+    };
+    im.src = g[0].kucuk;
+  }
 }
 
 function loadDemoTrip() {
@@ -6266,6 +6879,17 @@ const CAT_LABEL = {
   musttry:'🔥 Mutlaka Uğra', cuisine:'🍲 Yerel Mutfak', street:'🥙 Ayak Üstü'
 };
 const EMOJI_BG = ['#FEF3C7','#E0F2FE','#F0FDF4','#FDF4FF','#FFF1F2','#ECFDF5'];
+// Kart başlığı için degrade paleti — düz emoji karesi yerine gerçek bir görsel alan
+const FOOD_HERO = [
+  'linear-gradient(135deg,#FDE68A,#F59E0B)',
+  'linear-gradient(135deg,#A7F3D0,#059669)',
+  'linear-gradient(135deg,#BFDBFE,#2563EB)',
+  'linear-gradient(135deg,#FBCFE8,#DB2777)',
+  'linear-gradient(135deg,#DDD6FE,#7C3AED)',
+  'linear-gradient(135deg,#FECACA,#DC2626)',
+  'linear-gradient(135deg,#A5F3FC,#0891B2)',
+  'linear-gradient(135deg,#FED7AA,#EA580C)'
+];
 
 function quickFood(city) {
   const label = city.charAt(0).toUpperCase() + city.slice(1);
@@ -6286,12 +6910,21 @@ function searchFood() {
   generateFoodAI(raw);
 }
 
-const _foodCache = {};
+// Şehir kartları gibi yemek sonuçları da diske yazılır; uygulamayı her
+// açtığında aynı şehir için tekrar AI çağrısı yapılmasın.
+const _foodCache = safeParse('voyafy_food_cache', {});
 
-async function generateFoodAI(cityName) {
+// append=true ise mevcut listeye ekleme yapılır; AI'dan zaten elimizde olan
+// mekanları tekrar etmemesi istenir.
+async function generateFoodAI(cityName, append = false) {
   const apiKey = getApiKey();
   const content = document.getElementById('food-content');
-  document.getElementById('food-cat-bar').style.display = 'none';
+  if(!append) document.getElementById('food-cat-bar').style.display = 'none';
+
+  const mevcut = append ? (FOOD_DB[_foodCity] || []).map(v => v.name) : [];
+  const excludeNote = mevcut.length
+    ? '\nBu mekanları TEKRAR ETME, tamamen farklılarını öner: ' + mevcut.join(', ')
+    : '';
 
   if(!apiKey) {
     content.innerHTML = `<div class="empty"><div class="empty-icon">🔑</div><div class="empty-title">API Anahtarı Gerekli</div><div class="empty-sub">Ayarlar bölümünden API anahtarını gir, ardından tekrar ara.</div><button class="tb-btn" onclick="show('settings')" style="margin-top:12px">⚙️ Ayarlara Git</button></div>`;
@@ -6300,13 +6933,20 @@ async function generateFoodAI(cityName) {
 
   // Cache kontrolü
   const cacheKey = cityName.toLowerCase();
-  if(_foodCache[cacheKey]) { _loadFoodAI(cityName, _foodCache[cacheKey]); return; }
+  if(!append && _foodCache[cacheKey]) { _loadFoodAI(cityName, _foodCache[cacheKey]); return; }
 
-  content.innerHTML = `<div class="empty"><div class="empty-icon" style="animation:spin 1s linear infinite">🍽</div><div class="empty-title">${cityName} için lezzetler aranıyor…</div><div class="empty-sub">AI yerel favorileri buluyor</div></div>`;
+  const moreBtn = document.getElementById('food-more-btn');
+  if(append) {
+    if(moreBtn) { moreBtn.disabled = true; moreBtn.textContent = '⏳ Daha fazla mekan aranıyor…'; }
+  } else {
+    content.innerHTML = skeletonCards(6, 'food');
+  }
 
-  const prompt = `${cityName} şehrinin en iyi 6 restoranı ve yemek mekanı için JSON döndür. Sadece JSON, başka hiçbir şey yazma:
+  const prompt = `${cityName} şehrinin en iyi 14 restoran ve yemek mekanı için JSON döndür. Sadece JSON, başka hiçbir şey yazma:
 [{"name":"mekan adı","area":"semt/bölge","emoji":"🍕","cats":["street","local"],"price":"€","hours":"09:00-22:00","desc":"2-3 cümle açıklama","tip":"pratik ipucu"}]
-cats seçenekleri: street, local, hidden, popular, musttry, cuisine`;
+cats seçenekleri: street, local, hidden, popular, musttry, cuisine
+
+Kurallar: 14 mekanın hepsini doldur. Kategorileri dengele — en az 3 sokak lezzeti, 3 yerel favori, 2 gizli gem olsun. Turistik tuzaklardan kaçın, gerçekten yenen yerleri yaz. Türkçe yaz.${excludeNote}`;
 
   try {
     const cfg = PROVIDER_CFG[currentProvider];
@@ -6315,12 +6955,12 @@ cats seçenekleri: street, local, hidden, popular, musttry, cuisine`;
     if(currentProvider==='claude'||currentProvider==='voyafy') {
       const isP = currentProvider==='voyafy';
       opts = {method:'POST',headers:{'Content-Type':'application/json',...(isP?{}:{'x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'})},
-        body:JSON.stringify({model,max_tokens:1500,system:'Sadece JSON döndür.',messages:[{role:'user',content:prompt}]})};
+        body:JSON.stringify({model,max_tokens:6000,system:'Sadece JSON döndür.',messages:[{role:'user',content:prompt}]})};
     } else {
       opts = {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
-        body:JSON.stringify({model,max_tokens:1500,messages:[{role:'system',content:'Sadece JSON döndür.'},{role:'user',content:prompt}]})};
+        body:JSON.stringify({model,max_tokens:6000,messages:[{role:'system',content:'Sadece JSON döndür.'},{role:'user',content:prompt}]})};
     }
-    const res = await fetch(cfg.baseUrl, opts);
+    const res = await aiFetch(cfg.baseUrl, opts);
     if(!res.ok) {
       let detail = '';
       try { const e = await res.json(); detail = e.error?.message || e.message || ''; } catch(e){}
@@ -6330,11 +6970,34 @@ cats seçenekleri: street, local, hidden, popular, musttry, cuisine`;
     const text = (currentProvider==='claude'||currentProvider==='voyafy') ? result.content[0].text : result.choices[0].message.content;
     const cleaned = text.replace(/```(?:json)?\s*/gi,'').replace(/```/g,'').trim();
     const arr = JSON.parse(cleaned.slice(cleaned.indexOf('['), cleaned.lastIndexOf(']')+1));
-    _foodCache[cacheKey] = arr;
-    _loadFoodAI(cityName, arr);
+
+    if(append) {
+      const varOlan = new Set(mevcut.map(n => String(n).toLowerCase()));
+      const yeni = arr.filter(v => v && v.name && !varOlan.has(String(v.name).toLowerCase()));
+      FOOD_DB[_foodCity] = (FOOD_DB[_foodCity] || []).concat(yeni);
+      _foodCache[_foodCity] = FOOD_DB[_foodCity];
+      safeSave('voyafy_food_cache', _foodCache);
+      _renderFoodCards();
+      showToast(yeni.length ? '🍽 ' + yeni.length + ' yeni mekan eklendi' : 'Yeni mekan bulunamadı');
+    } else {
+      _foodCache[cacheKey] = arr;
+      safeSave('voyafy_food_cache', _foodCache);
+      _loadFoodAI(cityName, arr);
+    }
   } catch(e) {
-    content.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Hata</div><div class="empty-sub">${e.message}</div></div>`;
+    if(append) {
+      const b = document.getElementById('food-more-btn');
+      if(b) { b.disabled = false; b.textContent = '🔄 Tekrar dene'; }
+      showToast('Daha fazla öneri alınamadı: ' + e.message, 4000);
+    } else {
+      content.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Hata</div><div class="empty-sub">${esc(e.message)}</div></div>`;
+    }
   }
+}
+
+function moreFood() {
+  if(!_foodCity) return;
+  generateFoodAI(_foodCityLabel || _foodCity, true);
 }
 
 function _loadFoodAI(cityName, venues) {
@@ -6364,7 +7027,18 @@ function filterFood(cat) {
 }
 
 function _renderFoodCards() {
-  const all = FOOD_DB[_foodCity] || [];
+  // AI bazen cats/price/hours alanlarını atlıyor — eksik alanlar bölümü
+  // çökertmesin diye burada normalleştirilir.
+  const all = (FOOD_DB[_foodCity] || []).map(v => ({
+    name: v.name || 'İsimsiz mekan',
+    area: v.area || '—',
+    emoji: v.emoji || '🍽',
+    price: v.price || '€',
+    hours: v.hours || '—',
+    desc: v.desc || '',
+    tip: v.tip || '',
+    cats: Array.isArray(v.cats) ? v.cats : []
+  }));
   const venues = _foodCat === 'all' ? all : all.filter(v => v.cats.includes(_foodCat));
   const cityLabel = _foodCityLabel || _foodCity.charAt(0).toUpperCase() + _foodCity.replace(/_/g,' ').slice(1);
   const catLabel = _foodCat === 'all' ? 'Tüm Mekanlar' : CAT_LABEL[_foodCat];
@@ -6383,24 +7057,27 @@ function _renderFoodCards() {
     const mapQuery = encodeURIComponent(v.name + ' ' + cityLabel);
     const saved = _savedVenues.has(v.name);
     return `
-    <div class="food-card">
+    <div class="food-card reveal">
+      <div class="food-hero" style="background:${FOOD_HERO[i % FOOD_HERO.length]}">
+        <span class="food-hero-rank">${i+1}</span>
+        <span class="food-hero-price">${esc(v.price)}</span>
+        <span class="food-hero-emoji">${esc(v.emoji)}</span>
+      </div>
       <div class="food-card-top">
-        <div class="food-emoji" style="background:${bg}">${v.emoji}</div>
         <div style="flex:1;min-width:0">
-          <div class="food-name">${v.name}</div>
-          <div class="food-area">📍 ${v.area}</div>
+          <div class="food-name">${esc(v.name)}</div>
+          <div class="food-area">📍 ${esc(v.area)}</div>
           <div class="food-badges">
-            <span class="food-price">${v.price}</span>
-            <span class="food-hours">🕐 ${v.hours}</span>
+            <span class="food-hours">🕐 ${esc(v.hours)}</span>
             ${badges}
           </div>
         </div>
       </div>
-      <div class="food-desc">${v.desc}</div>
-      <div class="food-tip">${v.tip}</div>
+      <div class="food-desc">${rich(v.desc)}</div>
+      <div class="food-tip">${rich(v.tip)}</div>
       <div class="food-actions">
         <a class="food-map-btn" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener">🗺 Haritada Gör</a>
-        <button class="food-save-btn${saved?' saved':''}" onclick="toggleSaveVenue('${v.name.replace(/'/g,"\\'")}',this)">
+        <button class="food-save-btn${saved?' saved':''}" onclick="toggleSaveVenue('${jsq(v.name)}',this)">
           ${saved ? '❤️ Kaydedildi' : '🤍 Kaydet'}
         </button>
       </div>
@@ -6408,8 +7085,9 @@ function _renderFoodCards() {
   }).join('');
 
   document.getElementById('food-content').innerHTML =
-    `<div class="food-section-title">${cityLabel} — ${catLabel} <span class="fs-count">${venues.length}</span></div>
-     <div class="food-grid">${cards}</div>`;
+    `<div class="food-section-title">${esc(cityLabel)} — ${catLabel} <span class="fs-count">${venues.length}</span></div>
+     <div class="food-grid">${cards}</div>
+     <button class="more-btn" id="food-more-btn" onclick="moreFood()">✨ ${esc(cityLabel)} için daha fazla mekan öner</button>`;
 }
 
 function initFood() {
@@ -6429,10 +7107,256 @@ function toggleSaveVenue(name, btn) {
   _persistSavedVenues();
 }
 
+// ═══════════════════════════════════════════════
+// ŞEHİR GÖRSELLERİ — Wikimedia Commons
+// ═══════════════════════════════════════════════
+// Anahtar gerektirmeyen, CORS'a açık ve her şehir için çalışan tek kaynak.
+// Google Görseller'in resmî bir API'si yok ve kazıma hem yasak hem kırılgan;
+// Wikipedia'nın makale görselleri ise küratörlü ve ikonik (İstanbul → Boğaz
+// Köprüsü, Köln → Katedral). Görseller Commons lisanslı, atıf altta veriliyor.
+
+const GORSEL_TTL = 30 * 86400 * 1000;         // bir ay önbellek
+const GORSEL_ADET = 8;                        // önbelleğe her zaman bu kadar yazılır
+const _gorselCache = safeParse('voyafy_img_cache', {});
+const _gorselBekleyen = {};                    // aynı şehir için çift istek olmasın
+
+// Bayrak, arma, harita, logo gibi kart için işe yaramayan dosyaları ele.
+const GORSEL_ELE = /(\.svg$)|flag|flagge|bayrak|wappen|coa|arma|_map|map_|karte|harita|logo|icon|symbol|seal|locator|blank|panorama_of|\.ogg|\.wav/i;
+
+// thumb.wikimedia.org sadece srcset'te bildirilen genişlikleri üretiyor;
+// URL'deki ölçüyü elle değiştirmek 404 veriyor. Bu yüzden srcset ne
+// veriyorsa o kullanılır, sadece protokol tamamlanır.
+// Dosya adları "Istanbul asv2020-02 img53 Maiden's Tower.jpg" gibi
+// yükleme kodları içeriyor; başlık olarak gösterilmeden önce temizlenir.
+function _gorselAdi(title, sehir) {
+  let t = decodeURIComponent(String(title || ''))
+    .replace(/^(Dosya|File|Datei):/i, '')
+    .replace(/\.[a-z0-9]{3,4}$/i, '')
+    .replace(/_/g, ' ');
+  t = t
+    .replace(/\((?:\s*\d[\d\s.,-]*)\)/g, ' ')      // (235499411)
+    .replace(/\basv\d[\w-]*/gi, ' ')                 // asv2020-02
+    .replace(/\bimg\s*\d+/gi, ' ')                   // img53
+    .replace(/\b\d{4}[-–]\d{2}(?:[-–]\d{2})?\b/g, ' ')// 2018-04
+    .replace(/\s*[-–]\s*\d+\s*$/,'')                 // sondaki "- 01"
+    .replace(/\bWLM\b|\bDSC\d*\b|\bIMG\b|\bP\d{6,}\b/gi, ' ')
+    // "FirenzeDec092023", "RomeJan2024" gibi yapışık tarih ekleri
+    .replace(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\d{2,8}/gi, ' ')
+    .replace(/\s+\d{1,3}\s*$/,'')                     // sondaki "01", "71"
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s,\-–]+|[\s,\-–]+$/g, '');
+  // "RGA 231", "P1010382" gibi anlamsız kalıntılar başlık olamaz
+  const harfli = (t.match(/[a-zçğıöşü]/gi) || []).length;
+  if(t.length < 4 || harfli < 4) t = sehir || '';
+  return t.length > 60 ? t.slice(0, 58) + '…' : t;
+}
+
+function _wikiUrl(src) {
+  if(!src) return '';
+  return src.startsWith('//') ? 'https:' + src : src;
+}
+
+// Bir şehrin Wikipedia makalesindeki ikonik görselleri döndürür.
+// Önce Türkçe, bulunamazsa İngilizce Wikipedia denenir.
+async function sehirGorselleri(sehir, adet = 6) {
+  const anahtar = String(sehir || '').trim().toLowerCase();
+  if(!anahtar) return [];
+
+  const onbellek = _gorselCache[anahtar];
+  if(onbellek && Date.now() - (onbellek.at || 0) < GORSEL_TTL) return onbellek.liste.slice(0, adet);
+  if(_gorselBekleyen[anahtar]) return (await _gorselBekleyen[anahtar]).slice(0, adet);
+
+  const istek = (async () => {
+    for(const dil of ['tr','en']) {
+      try {
+        const res = await aiFetch(
+          `https://${dil}.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(sehir)}`,
+          {headers:{'Accept':'application/json'}}, 9000);
+        if(!res.ok) continue;
+        const veri = await res.json();
+        const liste = (veri.items || [])
+          .filter(i => i.type === 'image' && i.srcset && i.srcset.length)
+          .filter(i => !GORSEL_ELE.test(i.title || ''))
+          .slice(0, GORSEL_ADET)
+          .map(i => ({
+            kucuk: _wikiUrl(i.srcset[0].src),
+            buyuk: _wikiUrl((i.srcset[1] || i.srcset[0]).src),
+            ad: _gorselAdi(i.title, sehir)
+          }));
+        if(liste.length) {
+          _gorselCache[anahtar] = { liste, at: Date.now(), dil };
+          safeSave('voyafy_img_cache', _gorselCache);
+          return liste;
+        }
+      } catch(e) { /* sonraki dili dene */ }
+    }
+    _gorselCache[anahtar] = { liste: [], at: Date.now() };   // tekrar tekrar denemesin
+    safeSave('voyafy_img_cache', _gorselCache);
+    return [];
+  })();
+
+  _gorselBekleyen[anahtar] = istek;
+  try { return (await istek).slice(0, adet); } finally { delete _gorselBekleyen[anahtar]; }
+}
+
+// Şehir başlığı: büyük kapak + altında ikonik görsel şeridi.
+// Ağ yavaşsa/çevrimdışıysa hiç basılmaz, düzen bozulmaz.
+async function sehirKapagiBas(hedefId, sehir) {
+  const el = document.getElementById(hedefId);
+  if(!el) return;
+  const g = await sehirGorselleri(sehir, 6);
+  if(!g.length || !document.getElementById(hedefId)) return;
+
+  const kapak = g[0];
+  const serit = g.slice(1);
+  el.innerHTML = `
+    <div class="city-hero">
+      <img src="${esc(kapak.buyuk)}" alt="${esc(sehir)}" decoding="async"
+           onload="this.classList.add('yuklendi')" onerror="this.closest('.city-hero')?.remove()">
+      <div class="city-hero-body">
+        <div class="city-hero-name">${esc(sehir)}</div>
+        <div class="city-hero-cap">${esc(kapak.ad)}</div>
+      </div>
+    </div>
+    ${serit.length ? `<div class="city-shots">
+      ${serit.map(i => `
+        <button class="city-shot" onclick="gorselAc('${jsq(i.buyuk)}','${jsq(i.ad)}')" title="${esc(i.ad)}">
+          <img src="${esc(i.kucuk)}" alt="${esc(i.ad)}" decoding="async"
+               onload="this.classList.add('yuklendi')" onerror="this.closest('.city-shot')?.remove()">
+        </button>`).join('')}
+    </div>
+    <div class="city-credit">📷 Görseller: Wikimedia Commons</div>` : ''}`;
+}
+
+// DNA kartlarının üstüne şehrin gerçek fotoğrafını yerleştirir.
+// Sıra sıra ilerler; görsel gelmeyen kartta kapak alanı gizlenir.
+async function dnaKapaklariniDoldur() {
+  const kapaklar = document.querySelectorAll('.dna[data-dna-city] .dna-cover');
+  for(const kapak of kapaklar) {
+    const kart = kapak.closest('.dna');
+    if(!kart || kart.dataset.kapakDolu) continue;
+    kart.dataset.kapakDolu = '1';
+    const sehir = kart.dataset.dnaCity;
+    const g = await sehirGorselleri(sehir, 1);
+    if(!g.length) { kapak.style.display = 'none'; continue; }
+    if(!kapak.isConnected) continue;
+    const im = document.createElement('img');
+    im.decoding = 'async';
+    im.alt = sehir;
+    im.onload = () => im.classList.add('yuklendi');
+    im.onerror = () => { kapak.style.display = 'none'; };
+    im.src = g[0].kucuk;
+    kapak.prepend(im);
+  }
+}
+
+// Görsele dokununca tam ekran aç
+function gorselAc(url, baslik) {
+  let k = document.getElementById('img-lightbox');
+  if(!k) {
+    k = document.createElement('div');
+    k.id = 'img-lightbox';
+    k.onclick = () => { k.classList.remove('acik'); };
+    document.body.appendChild(k);
+  }
+  k.innerHTML = `<img src="${esc(url)}" alt="${esc(baslik)}">
+    <div class="lb-cap">${esc(baslik)}</div>
+    <button class="lb-close" aria-label="Kapat">✕</button>`;
+  k.classList.add('acik');
+}
+
+// ─── Popüler Destinasyonlar (Ana Sayfa) ───
+// Ana sayfa tamamen metindi; gerçek fotoğraflı bir keşif şeridi hem görsel
+// boşluğu dolduruyor hem de sihirbaza tek dokunuşla giriş sağlıyor.
+const DESTINASYONLAR = [
+  {ad:'Roma',      bayrak:'🇮🇹', not:'Antik merkez · 4 gün', foto:'photo-1552832230-c0197dd311b5'},
+  {ad:'Paris',     bayrak:'🇫🇷', not:'Klasik rota · 5 gün',  foto:'photo-1502602898657-3e91760cbb34'},
+  {ad:'Barselona', bayrak:'🇪🇸', not:'Gaudí + plaj · 4 gün', foto:'photo-1583422409516-2895a77efded'},
+  {ad:'Tokyo',     bayrak:'🇯🇵', not:'Mega şehir · 7 gün',   foto:'photo-1540959733332-eab4deabeeaf'},
+  {ad:'Amsterdam', bayrak:'🇳🇱', not:'Kanallar · 3 gün',     foto:'photo-1534351590666-13e3e96b5017'},
+  {ad:'Venedik',   bayrak:'🇮🇹', not:'Ada gezisi · 2 gün',   foto:'photo-1514890547357-a9ee288728e0'},
+  {ad:'Prag',      bayrak:'🇨🇿', not:'Ucuz Avrupa · 4 gün',  foto:'photo-1541849546-216549ae216d'},
+  {ad:'Lizbon',    bayrak:'🇵🇹', not:'Tramvay + tepe · 4 gün',foto:'photo-1585208798174-6cedd86e019a'},
+  {ad:'İstanbul',  bayrak:'🇹🇷', not:'İki kıta · 5 gün',     foto:'photo-1524231757912-21f4fe3a7200'},
+  {ad:'Floransa',  bayrak:'🇮🇹', not:'Rönesans · 3 gün',     foto:'photo-1541370976299-4d24ebbc9077'},
+  {ad:'Londra',    bayrak:'🇬🇧', not:'Müze cenneti · 5 gün', foto:'photo-1513635269975-59663e0ac1ad'},
+  {ad:'New York',  bayrak:'🇺🇸', not:'Şehir temposu · 6 gün',foto:'photo-1496442226666-8d4d0e62e6e9'}
+];
+
+function renderDestinasyonlar() {
+  const el = document.getElementById('home-destinations');
+  if(!el) return;
+  // Fotoğraf gelmeden (veya çevrimdışıyken) de kart tasarımlı görünsün diye
+  // her şehre kendi degradesi ve dev emojisi taban olarak konur; fotoğraf
+  // yüklendiğinde üstüne yumuşak geçişle biner.
+  const kartlar = DESTINASYONLAR.map(d => `
+    <div class="dest-card" onclick="planlaSehir('${jsq(d.ad)}')" title="${esc(d.ad)} için plan oluştur"
+         style="background:${_cityGradient(d.ad)}">
+      <span class="dest-ghost">${_cityEmoji(d.ad)}</span>
+      <img src="https://images.unsplash.com/${d.foto}?w=320&h=240&fit=crop&q=62&auto=format"
+           alt="${esc(d.ad)}" decoding="async"
+           onload="this.classList.add('yuklendi')" onerror="this.remove()">
+      <span class="dest-flag">${d.bayrak}</span>
+      <span class="dest-go">→</span>
+      <div class="dest-body">
+        <div class="dest-name">${esc(d.ad)}</div>
+        <div class="dest-meta">${esc(d.not)}</div>
+      </div>
+    </div>`).join('');
+  el.innerHTML = `
+    <div class="dest-head">
+      <span>🧭 Popüler Rotalar</span>
+      <span class="dh-sub">Dokun, plan hazırlansın →</span>
+    </div>
+    <div class="dest-strip">${kartlar}</div>`;
+}
+
+// Şerit veya çip üzerinden sihirbazı şehir dolu açar.
+function planlaSehir(ad) {
+  openWizard();
+  const inp = document.getElementById('w-city');
+  if(inp) { inp.value = ad; inp.style.borderColor = ''; }
+  wizData.city = ad;
+  setTimeout(() => { wizStep = 1; wizNext(); }, 260);
+}
+
+// ─── Ana Sayfa Sayaçları ───
+// Sabit "0" yazıyordu; gerçek verilerle güncelleniyor.
+function guncelleAnaSayfaSayac() {
+  const planlar = getSavedTrips();
+  const bekleyen = reservations.filter(r => !r.done).length;
+  const set = (sel, v) => { const e = document.querySelector(sel); if(e) e.textContent = v; };
+  const kutular = document.querySelectorAll('#sec-home .g4 .stat .stat-v');
+  if(kutular[0]) kutular[0].textContent = planlar.length;
+  if(kutular[1]) kutular[1].textContent = planlar[0] ? planlar[0].meta.city : '—';
+  if(kutular[2]) kutular[2].textContent = bekleyen;
+  const etiket = document.querySelectorAll('#sec-home .g4 .stat .stat-l');
+  if(etiket[1]) etiket[1].textContent = planlar[0] ? 'Son planın' : 'Yaklaşan Gezi';
+  if(etiket[2]) etiket[2].textContent = 'Bekleyen Rezervasyon';
+}
+
 // Uygulama başlarken abonelik başlat
 SUB.init();
+
+// Uygulama kapatılıp açıldığında İtinerary sekmesi boş açılıyor, plan yalnızca
+// Seyahatlerim'den yeniden seçilince geliyordu. En son kaydedilen planı sessizce
+// geri yükle — bölüm değiştirmeden, sadece içeriği doldurarak.
+function restoreLastPlan() {
+  const last = getSavedTrips()[0];
+  if(!last) return;
+  const sec = document.getElementById('sec-itinerary');
+  if(!sec || sec.querySelector('.day')) return;   // zaten dolu
+  try {
+    Object.assign(wizData, last.meta);
+    renderPlan(last.data, sec);
+  } catch(e) { console.warn('Son plan geri yüklenemedi:', e.message); }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   updateTripBadge();
+  renderDestinasyonlar();
+  guncelleAnaSayfaSayac();
+  restoreLastPlan();
   initRevenueCat(); // RevenueCat: abonelik durumunu kontrol et
 });
 </script>
